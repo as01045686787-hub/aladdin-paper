@@ -10,6 +10,7 @@
      같은 폴더의 앱자료.json(노드 컴퓨터 여러규칙모의매매 v11 + 앱자료보강 v1 이 매일 밤 만듦)을 읽어서 보여 줌
      v8 변경: 박정호가 준 디자인(남색 큰 카드·아래 메뉴 4개·둥근 카드)으로 화면을 다시 짬. 이익 빨강·손해 파랑, 양옆 스크롤 없음.
               보여 주는 내용과 계산은 v7과 같음
+     v8.3 변경(26-12-06-02시15분): 뉴스 제목 목록 빼기, 시황을 원인·업종·전망·보유 종목 중심으로
      v8.2 변경(26-12-06-02시00분): 시황 탭·홈 시황 카드 추가 (앱자료.json 의 "시황")
      v8.1 변경: 줄바꿈 정리(낱말 중간에서 안 끊기게), 제일 많이 하락한 종목 칸을 크게, 아래 글자 줄 나눔 -->
 <style>
@@ -156,12 +157,19 @@ details[open]>summary .ar{display:inline-block;transform:rotate(180deg)}
 .sh-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .sh-tag{border-radius:10px;padding:5px 10px;font-size:15px;font-weight:800}
 .sh-tag.up{background:var(--upbg)}.sh-tag.dn{background:var(--dnbg)}
-.sh-line{font-size:16px;line-height:1.65;font-weight:600}
+.sh-line{font-size:16.5px;line-height:1.75;font-weight:500;color:#2b3448}
 .sh-row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 2px;border-top:1px solid #f0f2f6;font-size:16px;font-weight:700}
 .sh-row b{font-size:17px;font-weight:900;white-space:nowrap}
-.sh-item{padding:12px 2px;border-top:1px solid #f0f2f6}
-.sh-item h3{margin:0 0 4px;font-size:17px;font-weight:900}
+.sh-item{padding:14px 2px;border-top:1px solid #eef1f6}
+.card>h2+.sh-item{border-top:0;padding-top:8px}
+.sh-h{display:flex;align-items:center;gap:8px;font-size:20px;font-weight:900;margin:0 0 6px}
+.sh-h:before{content:"";width:4px;height:20px;border-radius:4px;background:#5564e9}
+.sh-item h3{margin:0 0 6px;font-size:17.5px;font-weight:900;line-height:1.4}
 .sh-kind{font-size:12px;font-weight:900;color:#77839a;background:#eef1f6;border-radius:999px;padding:3px 8px;margin-right:6px;vertical-align:2px}
+.sh-sub{font-size:14px;color:#8792a6;font-weight:700;margin-top:2px}
+.sh-num{display:inline-block;width:24px;height:24px;border-radius:50%;background:#19254c;color:#fff;text-align:center;font-size:13px;line-height:24px;margin-right:6px;vertical-align:1px}
+.sh-bdg{border-radius:8px;padding:3px 9px;font-size:14px;font-weight:900;white-space:nowrap}
+.sh-bdg.up{background:var(--upbg)}.sh-bdg.dn{background:var(--dnbg)}
 .sh-eff{margin-top:6px;font-size:15px;font-weight:900}
 </style>
 </head>
@@ -169,7 +177,7 @@ details[open]>summary .ar{display:inline-block;transform:rotate(180deg)}
 <div class="app">
   <header class="topbar">
     <button class="brand" onclick="show('home')"><span class="logo"></span><span>알라딘<small>모의매매</small></span></button>
-    <div class="rulepick"><select id="rule" aria-label="규칙 고르기"></select><span class="ver">v8.2</span></div>
+    <div class="rulepick"><select id="rule" aria-label="규칙 고르기"></select><span class="ver">v8.3</span></div>
   </header>
   <div id="stale"></div>
   <main id="home" class="screen active"><div class="stack" id="homeBody"><div class="card" style="text-align:center">자료 읽는 중</div></div></main>
@@ -177,7 +185,7 @@ details[open]>summary .ar{display:inline-block;transform:rotate(180deg)}
   <main id="trades" class="screen"></main>
   <main id="market" class="screen"></main>
   <main id="sihwang" class="screen"></main>
-  <div class="footer">모의투자<br>v8.2 · 26-12-06-02시00분 · 일목균형표방<br><span id="made"></span></div>
+  <div class="footer">모의투자<br>v8.3 · 26-12-06-02시15분 · 일목균형표방<br><span id="made"></span></div>
 </div>
 <nav class="bottom">
   <button class="active" data-tab="home" onclick="show('home')"><i>⌂</i><span>홈</span></button>
@@ -273,15 +281,21 @@ function sihwangCard(){const S=J.시황; if(!S||!S.제목) return "";
 function shBox(t,B){if(!B) return ""; return `<section class="card"><h2 class="title" style="font-size:20px">${t}</h2>
   ${(B.표||[]).map(r=>`<div class="sh-row"><span>${esc(r.이름)}</span><b class="${r.방향==="up"?"up":r.방향==="dn"?"dn":""}">${esc(r.값)}</b></div>`).join("")}
   ${(B.해설||[]).length?`<div class="sh-line" style="margin-top:10px">${shL(B.해설)}</div>`:""}</section>`}
+const shC=d=>d==="up"?"up":d==="dn"?"dn":"";
+function shCard(t,inner){return `<section class="card"><h2 class="sh-h">${t}</h2>${inner}</section>`}
 function sihwangPage(){const S=J.시황;
  if(!S||!S.제목) return `<section class="section"><h1 class="title page-title">시황 분석</h1><div class="card" style="text-align:center;font-weight:800">오늘 시황 없음</div></section>`;
  let h=`<section class="section"><div class="eyebrow">${esc(shWhen(S))} · Claude 작성</div><h1 class="title page-title">시황 분석</h1><div class="stack">`;
- h+=`<section class="card"><div class="eyebrow">한 줄 결론</div><h2 class="title">${esc(S.제목)}</h2><div class="sh-line" style="margin-top:8px">${shL(S.결론)}</div></section>`;
- h+=shBox("세계",S.세계)+shBox("한국",S.한국);
- if((S.정치||[]).length) h+=`<section class="card"><h2 class="title" style="font-size:20px">정치 · 인물 · 테마</h2>${S.정치.map(x=>`<div class="sh-item"><h3><span class="sh-kind">${esc(x.구분)}</span>${esc(x.제목)}</h3><div class="sh-line">${shL(x.내용)}</div>${x.영향?`<div class="sh-eff ${x.방향==="up"?"up":x.방향==="dn"?"dn":""}">→ ${esc(x.영향)}</div>`:""}</div>`).join("")}</section>`;
- if((S.유리||[]).length||(S.불리||[]).length) h+=`<section class="card"><h2 class="title" style="font-size:20px">유리한 쪽 · 불리한 쪽</h2><div class="sh-tags">${shTags(S.유리,"up")}</div><div class="sh-tags">${shTags(S.불리,"dn")}</div></section>`;
- if((S.다음||[]).length) h+=`<section class="card"><h2 class="title" style="font-size:20px">다음에 볼 것</h2><div class="sh-line" style="margin-top:6px">${(S.다음||[]).map(x=>"· "+esc(x)).join("<br>")}</div></section>`;
- if((S.우리||[]).length) h+=`<section class="card"><h2 class="title" style="font-size:20px">우리 매매에는</h2><div class="sh-line" style="margin-top:6px">${shL(S.우리)}</div></section>`;
+ h+=`<section class="card"><div class="eyebrow">한 줄 결론</div><h2 class="title">${esc(S.제목)}</h2><div class="sh-line" style="margin-top:8px">${shL(S.결론)}</div><div class="sh-tags">${(S.유리||[]).length?`<span class="sh-tag up">유리: ${esc(S.유리.join("·"))}</span>`:""}${(S.불리||[]).length?`<span class="sh-tag dn">불리: ${esc(S.불리.join("·"))}</span>`:""}</div></section>`;
+ if((S.보유||[]).length) h+=shCard("우리 보유 종목",S.보유.map(x=>`<div class="sh-item"><div class="sh-row" style="border:0;padding:0"><span style="font-size:17px;font-weight:900">${esc(x.종목명)}</span><b class="${shC(x.오늘방향)}">오늘 ${esc(x.오늘)}</b></div><div class="sh-sub">${[x.규칙,x.업종,x.매수일수!=null?`매수 ${x.매수일수}일`:"",x.수익률?`수익률 ${x.수익률}`:""].filter(Boolean).map(esc).join(" · ")}</div><div class="sh-line" style="margin-top:4px">${shL(x.이유)}</div>${x.판단?`<div class="sh-eff ${shC(x.판단방향)}">→ ${esc(x.판단)}</div>`:""}</div>`).join(""));
+ if((S.원인||[]).length) h+=shCard(esc(S.원인제목||"왜 이렇게 움직였나"),S.원인.map((x,i)=>`<div class="sh-item"><h3><span class="sh-num">${i+1}</span>${esc(x.제목)}</h3><div class="sh-line">${shL(x.내용)}</div></div>`).join(""));
+ if((S.업종||[]).length) h+=shCard("업종별로 왜 움직였나",S.업종.map(x=>`<div class="sh-item"><div class="sh-row" style="border:0;padding:0"><span style="font-size:17px;font-weight:900">${esc(x.이름)}</span><span class="sh-bdg ${shC(x.방향)}">${esc(x.표시||"")}</span></div><div class="sh-line" style="margin-top:4px">${shL(x.이유)}</div></div>`).join(""));
+ if(S.전망) h+=shCard("앞으로 흐름",`<div class="sh-line">${shL(S.전망.요약)}</div>${(S.전망.반등||[]).length?`<div class="sh-item"><h3 class="up">반등 조건</h3><div class="sh-line">${shL(S.전망.반등)}</div></div>`:""}${(S.전망.하락||[]).length?`<div class="sh-item"><h3 class="dn">더 빠질 조건</h3><div class="sh-line">${shL(S.전망.하락)}</div></div>`:""}`);
+ else if((S.다음||[]).length) h+=shCard("다음에 볼 것",`<div class="sh-line">${S.다음.map(x=>"· "+esc(x)).join("<br>")}</div>`);
+ if((S.정치||[]).length) h+=shCard("정치 · 인물 · 테마",S.정치.map(x=>`<div class="sh-item"><h3>${x.구분?`<span class="sh-kind">${esc(x.구분)}</span>`:""}${esc(x.제목)}</h3><div class="sh-line">${shL(x.내용)}</div>${x.영향?`<div class="sh-eff ${shC(x.방향)}">→ ${esc(x.영향)}</div>`:""}</div>`).join(""));
+ const nums=box=>(box&&box.표||[]).map(r=>`<div class="sh-row"><span>${esc(r.이름)}</span><b class="${shC(r.방향)}">${esc(r.값)}</b></div>`).join("");
+ if(S.세계||S.한국) h+=`<section class="card"><details><summary style="font-size:18px;font-weight:900">오늘 숫자 (세계 · 한국) <span class="ar">▾</span></summary>${S.세계?`<div class="eyebrow" style="margin-top:10px">세계</div>${nums(S.세계)}<div class="sh-line" style="margin-top:6px">${shL(S.세계.해설)}</div>`:""}${S.한국?`<div class="eyebrow" style="margin-top:14px">한국</div>${nums(S.한국)}<div class="sh-line" style="margin-top:6px">${shL(S.한국.해설)}</div>`:""}</details></section>`;
+ if((S.우리||[]).length) h+=shCard("우리 매매에는",`<div class="sh-line" style="margin-top:6px">${shL(S.우리)}</div>`);
  return h+`</div></section>`}
 function render(){
   const G=g(); if(!G) return; try{localStorage.setItem("rule",RID)}catch(e){}
@@ -352,7 +366,6 @@ function render(){
     ${T.length?`<div class="ten" style="background:${av>=0?"var(--upbg)":"var(--dnbg)"}">건당 평균 수익률 <b class="${cls(av)}" style="font-size:19px">${pct(av)}</b></div><button class="more" onclick="show('trades')">매도 내역 ›</button>`:`<div class="note">매도 내역 없음</div>`}</section>`;}
 
   const N=J.뉴스||[];
-  if(N.length) h+=`<section class="card news"><div class="section-head"><div><div class="eyebrow">뉴스</div><h2 class="title">시장 뉴스</h2></div><div class="icon">✉</div></div>${N.slice(0,4).map(x=>`<a href="${esc(x.주소)}" target="_blank" rel="noopener">${esc(x.제목)}<small>${esc(x.분류)} · ${esc(x.시각)}</small></a>`).join("")}<button class="more" onclick="show('market')">더 보기 ›</button></section>`;
 
   {const rs=Object.keys(J.규칙).sort((a,b)=>(b==="R9E")-(a==="R9E")||(b==="R9")-(a==="R9")||a.localeCompare(b,undefined,{numeric:true}));
    h+=`<section class="card"><div class="section-head"><div><div class="eyebrow">비교</div><h2 class="title">전략별 성과</h2></div><div class="icon">≡</div></div>
@@ -363,8 +376,7 @@ function render(){
 
   document.getElementById("holdings").innerHTML=`<section class="section"><div class="eyebrow">보유 ${H.length}종목</div><h1 class="title page-title">보유 종목</h1>${H.length?holdingGrid(H,0,"p"):`<div class="card" style="text-align:center;font-weight:800">보유 종목 없음</div>`}</section>`;
   document.getElementById("trades").innerHTML=`<section class="section"><div class="eyebrow">${esc(label)}</div><h1 class="title page-title">매도 내역</h1><div class="page-sub">${T.length?`${T.length}건 · 승률 ${Math.round(win/T.length*100)}%`:"매도 내역 없음"}</div>${T.length?`<section class="card">${T.map(tradeRow).join("")}</section>`:""}</section>`;
-  document.getElementById("market").innerHTML=`<section class="section"><div class="eyebrow">${md(J.기준일)}</div><h1 class="title page-title">글로벌 지수</h1><div class="page-sub">일간 등락률 · 1개월 추이</div><div class="mgrid">${WN.map(marketCard).join("")||`<div class="card">지수 자료 없음</div>`}</div>
-   ${N.length?`<section class="card news" style="margin-top:18px"><h2 class="title">뉴스</h2>${N.map(x=>`<a href="${esc(x.주소)}" target="_blank" rel="noopener">${esc(x.제목)}<small>${esc(x.분류)} · ${esc(x.시각)}</small></a>`).join("")}</section>`:""}</section>`;
+  document.getElementById("market").innerHTML=`<section class="section"><div class="eyebrow">${md(J.기준일)}</div><h1 class="title page-title">글로벌 지수</h1><div class="page-sub">일간 등락률 · 1개월 추이</div><div class="mgrid">${WN.map(marketCard).join("")||`<div class="card">지수 자료 없음</div>`}</div></section>`;
 
   document.getElementById("sihwang").innerHTML=sihwangPage();
   document.querySelectorAll(".range button").forEach(b=>b.onclick=()=>{RANGE=b.dataset.r; render()});
