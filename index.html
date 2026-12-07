@@ -10,6 +10,7 @@
      같은 폴더의 앱자료.json(노드 컴퓨터 여러규칙모의매매 v11 + 앱자료보강 v1 이 매일 밤 만듦)을 읽어서 보여 줌
      v8 변경: 박정호가 준 디자인(남색 큰 카드·아래 메뉴 4개·둥근 카드)으로 화면을 다시 짬. 이익 빨강·손해 파랑, 양옆 스크롤 없음.
               보여 주는 내용과 계산은 v7과 같음
+     v8.4 변경(26-12-08-02시05분): 규칙 고르기를 주력매매·선점매매·통합계좌 3개로 (나머지는 노드에서만 기록)
      v8.3 변경(26-12-06-02시15분): 뉴스 제목 목록 빼기, 시황을 원인·업종·전망·보유 종목 중심으로
      v8.2 변경(26-12-06-02시00분): 시황 탭·홈 시황 카드 추가 (앱자료.json 의 "시황")
      v8.1 변경: 줄바꿈 정리(낱말 중간에서 안 끊기게), 제일 많이 하락한 종목 칸을 크게, 아래 글자 줄 나눔 -->
@@ -177,7 +178,7 @@ details[open]>summary .ar{display:inline-block;transform:rotate(180deg)}
 <div class="app">
   <header class="topbar">
     <button class="brand" onclick="show('home')"><span class="logo"></span><span>알라딘<small>모의매매</small></span></button>
-    <div class="rulepick"><select id="rule" aria-label="규칙 고르기"></select><span class="ver">v8.3</span></div>
+    <div class="rulepick"><select id="rule" aria-label="규칙 고르기"></select><span class="ver">v8.4</span></div>
   </header>
   <div id="stale"></div>
   <main id="home" class="screen active"><div class="stack" id="homeBody"><div class="card" style="text-align:center">자료 읽는 중</div></div></main>
@@ -185,7 +186,7 @@ details[open]>summary .ar{display:inline-block;transform:rotate(180deg)}
   <main id="trades" class="screen"></main>
   <main id="market" class="screen"></main>
   <main id="sihwang" class="screen"></main>
-  <div class="footer">모의투자<br>v8.3 · 26-12-06-02시15분 · 일목균형표방<br><span id="made"></span></div>
+  <div class="footer">모의투자<br>v8.4 · 26-12-08-02시05분 · 일목균형표방<br><span id="made"></span></div>
 </div>
 <nav class="bottom">
   <button class="active" data-tab="home" onclick="show('home')"><i>⌂</i><span>홈</span></button>
@@ -195,8 +196,9 @@ details[open]>summary .ar{display:inline-block;transform:rotate(180deg)}
   <button data-tab="market" onclick="show('market')"><i>◔</i><span>시장</span></button>
 </nav>
 <script>
-const NAMES={R0:"R0 기준",R1:"R1 흔들림20%빼기",R2:"R2 흔들림+신고가",R3:"R3 R2+30%빼기",R4:"R4 40일 보유",R5:"R5 장세 무시",R6:"R6 빼기+장세 무시",R7:"R7 +30%·60일",R8:"R8 +25%·40일",R9:"R9 +40%·60일",R9E:"R9E 주력",R9X:"R9X 필터 없음",R10:"R10 거래량10배",R11:"R11 장세 무시"};
+const NAMES={R0:"R0 기준",R1:"R1 흔들림20%빼기",R2:"R2 흔들림+신고가",R3:"R3 R2+30%빼기",R4:"R4 40일 보유",R5:"R5 장세 무시",R6:"R6 빼기+장세 무시",R7:"R7 +30%·60일",R8:"R8 +25%·40일",R9:"R9 +40%·60일",R9E:"주력매매",SJ:"선점매매",TH:"통합계좌",R9X:"R9X 필터 없음",R10:"R10 거래량10배",R11:"R11 장세 무시"};
 const START=10000000;
+const SHOW=["R9E","SJ","TH"];
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const rnd=(v,d)=>Math.round(v*10**d)/10**d;
 const cls=(v,d=1)=>{if(v==null||isNaN(v)) return "zr"; const r=rnd(v,d); return r>0?"up":r<0?"dn":"zr"};
@@ -306,7 +308,7 @@ function render(){
   let h="";
   h+=`<section class="hero"><div class="hero-top"><div><div class="eyebrow light">ALADIN</div><div class="account-title">모의투자 계좌</div></div><span class="pill dark">${md(J.기준일)} 마감</span></div>
    <div class="balance-label">평가금액</div><div class="balance">${manN(now)}<span>만 원</span>${Math.abs(tot)>=5000?`<span class="chg ${cls(tot,0)}">${tot>0?"↑":"↓"} ${manS(tot)}</span>`:""}</div>
-   <span class="ret ${cls(totP)}">${pct(totP)}</span><span class="invested">원금 1,000만 원</span>
+   <span class="ret ${cls(totP)}">${pct(totP)}</span><span class="invested">${G.실제?`실제 ${Math.round((G.실제.넣은돈||0)/1e4).toLocaleString()}만 → ${Math.round((G.실제.총평가||0)/1e4).toLocaleString()}만`:"원금 1,000만 원"}</span>
    ${H.length?`<button class="hero-action" onclick="show('holdings')">보유 종목 ›</button>`:""}
    <div class="hero-line"></div><div class="hero-stats">
    <div><div class="hs-l">전일 평가액</div><div class="hs-v">${yd?man(yd):"-"}</div><div class="hs-s ${cls(tdP)}">당일 ${pct(tdP)}</div></div>
@@ -367,7 +369,7 @@ function render(){
 
   const N=J.뉴스||[];
 
-  {const rs=Object.keys(J.규칙).sort((a,b)=>(b==="R9E")-(a==="R9E")||(b==="R9")-(a==="R9")||a.localeCompare(b,undefined,{numeric:true}));
+  {const rs=SHOW.filter(r=>J.규칙[r]).sort((a,b)=>(b==="R9E")-(a==="R9E")||(b==="R9")-(a==="R9")||a.localeCompare(b,undefined,{numeric:true}));
    h+=`<section class="card"><div class="section-head"><div><div class="eyebrow">비교</div><h2 class="title">전략별 성과</h2></div><div class="icon">≡</div></div>
     <details><summary>11/02~ ${rs.length}개 전략 <span class="ar">▾</span></summary>${rs.map(r=>kv(`<b style="color:#172033">${esc(NAMES[r]||r)}</b>`,P(J.규칙[r].수익률,2))).join("")}
     <div class="note" style="font-size:14px">백테스트 2019.11~ · ${esc(label)}<br>연수익률 ${pct(G.미리보기_연수익)} · MDD ${pct(G.미리보기_최대낙폭)}</div></details></section>`;}
@@ -386,9 +388,9 @@ function render(){
 function show(id){document.querySelectorAll('.screen').forEach(el=>el.classList.toggle('active',el.id===id));document.querySelectorAll('.bottom button').forEach(el=>el.classList.toggle('active',el.dataset.tab===id));window.scrollTo({top:0,behavior:'smooth'})}
 fetch("앱자료.json?t="+Date.now()).then(r=>r.json()).then(j=>{
   J=j; const sel=document.getElementById("rule");
-  const rs=Object.keys(j.규칙).sort((a,b)=>(b==="R9E")-(a==="R9E")||(b==="R9")-(a==="R9")||a.localeCompare(b,undefined,{numeric:true}));
+  const rs=SHOW.filter(r=>j.규칙[r]).concat(Object.keys(j.규칙).filter(r=>!SHOW.includes(r)&&false)).sort((a,b)=>(b==="R9E")-(a==="R9E")||(b==="R9")-(a==="R9")||a.localeCompare(b,undefined,{numeric:true}));
   sel.innerHTML=rs.map(r=>`<option value="${r}">${esc(NAMES[r]||r)}</option>`).join("");
-  RID=j.규칙.R9E?"R9E":rs[0]; try{const v=localStorage.getItem("rule"); if(v&&j.규칙[v]) RID=v}catch(e){}
+  RID=j.규칙.R9E?"R9E":rs[0]; try{const v=localStorage.getItem("rule"); if(v&&SHOW.includes(v)&&j.규칙[v]) RID=v}catch(e){}
   sel.value=RID; sel.onchange=()=>{RID=sel.value; render()};
   {const kd=new Date(Date.now()+9*3600e3).toISOString().slice(0,10), bd=new Date(j.기준일+"T00:00:00Z"), td=new Date(kd+"T00:00:00Z"); let n=0;
    for(let d=new Date(bd); d<td; d.setUTCDate(d.getUTCDate()+1)){const w=new Date(d.getTime()+864e5).getUTCDay(); if(w>0&&w<6) n++}
