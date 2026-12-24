@@ -10,7 +10,7 @@
      같은 폴더의 앱자료.json(노드 컴퓨터 여러규칙모의매매 v11 + 앱자료보강 v1 이 매일 밤 만듦)을 읽어서 보여 줌
      v8 변경: 박정호가 준 디자인(남색 큰 카드·아래 메뉴 4개·둥근 카드)으로 화면을 다시 짬. 이익 빨강·손해 파랑, 양옆 스크롤 없음.
               보여 주는 내용과 계산은 v7과 같음
-     v8.5 변경(26-12-24-09시55분, 10시05분 고침: 맨 위 요약 카드 흰 배경, 숫자 칸은 값이 + 면 빨강 네모, - 면 파랑 네모, 부호 없으면 무색): 시황 화면 디자인 새로 (남색 요약 카드·핵심 숫자 6칸·유리/불리 나눔·업종 색 막대·전망 두 칸·숫자 칸 펼침)
+     v8.5 변경(26-12-24-09시55분, 10시30분 고침: 흰 배경·여백 위주로 다듬음, 숫자 네모는 증시에 좋으면 빨강·나쁘면 파랑(환율·금리·유가 오름=파랑)): 시황 화면 디자인 새로 (남색 요약 카드·핵심 숫자 6칸·유리/불리 나눔·업종 색 막대·전망 두 칸·숫자 칸 펼침)
      v8.4 변경(26-12-08-02시05분): 규칙 고르기를 주력매매·선점매매·통합계좌 3개로 (나머지는 노드에서만 기록)
      v8.3 변경(26-12-06-02시15분): 뉴스 제목 목록 빼기, 시황을 원인·업종·전망·보유 종목 중심으로
      v8.2 변경(26-12-06-02시00분): 시황 탭·홈 시황 카드 추가 (앱자료.json 의 "시황")
@@ -174,83 +174,56 @@ details[open]>summary .ar{display:inline-block;transform:rotate(180deg)}
 .sh-bdg.up{background:var(--upbg)}.sh-bdg.dn{background:var(--dnbg)}
 .sh-eff{margin-top:6px;font-size:15px;font-weight:900}
 
-/* v8.5 시황 화면 새 디자인 */
-.sx-hero{color:#fff;background:linear-gradient(140deg,#19254c 0%,#2c3b7c 60%,#3d4fa0 100%);border-radius:var(--radius);padding:22px 20px 20px;box-shadow:0 16px 38px rgba(31,46,96,.18);position:relative;overflow:hidden}
-.sx-hero:after{content:"";position:absolute;width:220px;height:220px;right:-90px;top:-120px;border-radius:50%;background:rgba(138,159,255,.22)}
-.sx-hero>*{position:relative;z-index:1}
-.sx-top{display:flex;justify-content:space-between;align-items:center;gap:8px}
-.sx-date{font-size:12px;font-weight:900;color:#aab4e0;letter-spacing:.02em}
-.sx-by{font-size:11px;font-weight:900;color:#d7def6;background:rgba(255,255,255,.12);border-radius:999px;padding:4px 9px;white-space:nowrap}
-.sx-title{margin:12px 0 0;font-size:25px;line-height:1.32;font-weight:900;letter-spacing:-.05em}
-.sx-concl{margin:14px 0 0;padding:0;list-style:none;display:grid;gap:7px}
-.sx-concl li{display:flex;gap:8px;font-size:15px;line-height:1.5;font-weight:600;color:#dfe5fb}
-.sx-concl li:before{content:"";flex:none;width:5px;height:5px;margin-top:9px;border-radius:50%;background:#9eeccc}
-.sx-kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-top:18px}
-.sx-kpi{background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:10px 6px;text-align:center;min-width:0}
-.sx-kpi small{display:block;font-size:11.5px;font-weight:800;color:#aeb8df;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.sx-kpi b{display:block;margin-top:3px;font-size:16px;font-weight:900;white-space:nowrap}
-.sx-kpi b.up{color:#ffb3bf!important}.sx-kpi b.dn{color:#a9c8ff!important}
-.sx-pros{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
-.sx-pro{border-radius:18px;padding:14px 14px 12px;min-width:0}
-.sx-pro.up{background:var(--upbg)}.sx-pro.dn{background:var(--dnbg)}
-.sx-pro h4{margin:0 0 8px;font-size:13px;font-weight:900}
-.sx-pro.up h4{color:var(--up)}.sx-pro.dn h4{color:var(--dn)}
-.sx-chips{display:flex;flex-wrap:wrap;gap:5px}
-.sx-chip{background:#fff;border-radius:9px;padding:4px 9px;font-size:13.5px;font-weight:800;color:#2b3448}
-.sx-card{border:1px solid var(--line);border-radius:var(--radius);background:#fff;padding:20px 18px 8px;box-shadow:0 10px 28px rgba(35,50,90,.045)}
-.sx-h{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 6px}
-.sx-h h2{margin:0;font-size:19px;font-weight:900;letter-spacing:-.05em;display:flex;align-items:center;gap:9px}
-.sx-ic{display:grid;place-items:center;width:30px;height:30px;border-radius:10px;background:#eef0ff;color:var(--indigo);font-size:15px;flex:none}
-.sx-h small{font-size:12px;font-weight:800;color:#a0aaba}
-.sx-txt{font-size:15px;line-height:1.62;font-weight:500;color:#4a5469}
-.sx-it{padding:14px 0;border-top:1px solid #f0f2f6}
-.sx-h+.sx-it,.sx-h+.sx-sec,.sx-h+.sx-hold{border-top:0;padding-top:8px}
-.sx-it h3{margin:0 0 5px;font-size:16px;line-height:1.42;font-weight:900;color:#172033;display:flex;gap:8px;align-items:flex-start}
-.sx-n{flex:none;display:grid;place-items:center;width:22px;height:22px;margin-top:1px;border-radius:7px;background:#19254c;color:#fff;font-size:12px;font-weight:900}
-.sx-it.num .sx-txt{padding-left:30px}
-.sx-sec{display:grid;grid-template-columns:4px minmax(0,1fr);gap:12px;padding:13px 0;border-top:1px solid #f0f2f6}
-.sx-bar{border-radius:4px;background:#d7dce6}.sx-bar.up{background:var(--up)}.sx-bar.dn{background:var(--dn)}
-.sx-sec-top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:3px}
-.sx-sec-top b{font-size:16px;font-weight:900}
-.sx-bdg{border-radius:8px;padding:3px 8px;font-size:12.5px;font-weight:900;white-space:nowrap;background:#f1f3f8;color:#5e6a80}
-.sx-bdg.up{background:var(--upbg);color:var(--up)}.sx-bdg.dn{background:var(--dnbg);color:var(--dn)}
-.sx-out{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:9px;margin:12px 0 12px}
-.sx-case{border-radius:16px;padding:13px 12px;min-width:0}
-.sx-case.up{background:var(--upbg)}.sx-case.dn{background:var(--dnbg)}
-.sx-case h4{margin:0 0 7px;font-size:13.5px;font-weight:900}
-.sx-case.up h4{color:var(--up)}.sx-case.dn h4{color:var(--dn)}
-.sx-case ul{margin:0;padding:0;list-style:none;display:grid;gap:6px}
-.sx-case li{font-size:13.5px;line-height:1.45;font-weight:700;color:#3a4357}
-.sx-kind{display:inline-block;font-size:11px;font-weight:900;color:#5564e9;background:#eef0ff;border-radius:6px;padding:3px 7px;margin-bottom:5px}
-.sx-eff{display:inline-block;margin-top:7px;border-radius:8px;padding:5px 9px;font-size:13px;font-weight:900;background:#f1f3f8;color:#5e6a80}
-.sx-eff.up{background:var(--upbg);color:var(--up)}.sx-eff.dn{background:var(--dnbg);color:var(--dn)}
-.sx-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin:8px 0 4px}
-.sx-tile{background:#f7f8fb;border-radius:14px;padding:11px 12px;min-width:0}
-.sx-tile small{display:block;font-size:12.5px;font-weight:800;color:#7d88a0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.sx-tile b{display:block;margin-top:3px;font-size:16px;line-height:1.3;font-weight:900}
-.sx-sub{margin:14px 0 2px;font-size:12px;font-weight:900;color:#9aa5b9;letter-spacing:.04em}
-.sx-note{margin:8px 0 12px;font-size:13.5px;line-height:1.6;font-weight:600;color:#6a7489}
-.sx-hold{padding:14px 0;border-top:1px solid #f0f2f6}
-.sx-hold-top{display:flex;justify-content:space-between;align-items:center;gap:8px}
-.sx-hold-top b{font-size:16.5px;font-weight:900}
-.sx-hold-meta{display:flex;flex-wrap:wrap;gap:5px;margin:7px 0 7px}
-.sx-hold-meta span{font-size:12px;font-weight:800;color:#6a7489;background:#f3f5f9;border-radius:7px;padding:3px 7px}
-.sx-us{display:grid;gap:8px;margin:6px 0 14px}
-.sx-u{display:flex;align-items:center;gap:10px;padding:12px 13px;border-radius:15px;background:#f7f8fb;font-size:14.5px;font-weight:800;color:#2b3448;line-height:1.45}
-.sx-dot{flex:none;width:9px;height:9px;border-radius:50%;background:#c4cad6}.sx-dot.up{background:var(--up)}.sx-dot.dn{background:var(--dn)}
-.sx-home-pros{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
-.sx-home-pros span{border-radius:9px;padding:5px 9px;font-size:13.5px;font-weight:800}
-.sx-home-pros .up{background:var(--upbg)}.sx-home-pros .dn{background:var(--dnbg)}
-.sx-kpi.up{background:#fdeef0;border-color:#fdeef0}.sx-kpi.dn{background:#eaf1fd;border-color:#eaf1fd}
-.sx-kpi.up small,.sx-kpi.dn small{color:#5e6a80}
-.sx-kpi.up b{color:var(--up)!important}.sx-kpi.dn b{color:var(--dn)!important}
-.sx-tile.up{background:var(--upbg)}.sx-tile.dn{background:var(--dnbg)}
-.sx-hero{color:var(--ink);background:#fff;border:1px solid var(--line);box-shadow:0 10px 28px rgba(35,50,90,.06)}
-.sx-hero:after{display:none}
-.sx-date{color:#9aa5b9}.sx-by{color:#4653c7;background:#eef0ff}
-.sx-concl li{color:#4a5469}.sx-concl li:before{background:#5564e9}
-.sx-kpi{background:#f7f8fb;border-color:#f7f8fb}.sx-kpi small{color:#7d88a0}.sx-kpi b{color:var(--ink)}
-.sx-kpi.up{background:var(--upbg);border-color:var(--upbg)}.sx-kpi.dn{background:var(--dnbg);border-color:var(--dnbg)}
+/* v8.5 시황 화면 (26-12-24 다듬음: 여백·글자 위계 중심, 색은 숫자에만) */
+#sihwang,.sx-homecard{font-feature-settings:"tnum";}
+.sx-wrap{display:grid;gap:12px}
+.sx-card{background:#fff;border:1px solid #edf0f4;border-radius:22px;padding:22px 20px}
+.sx-meta{display:flex;align-items:center;gap:6px;font-size:12.5px;font-weight:700;color:#8b95a1}
+.sx-meta i{font-style:normal;width:3px;height:3px;border-radius:50%;background:#c5cbd3}
+.sx-title{margin:10px 0 0;font-size:24px;line-height:1.36;font-weight:800;letter-spacing:-.045em;color:#191f28}
+.sx-lead{margin:12px 0 0;font-size:15.5px;line-height:1.68;font-weight:500;color:#4e5968;letter-spacing:-.02em}
+.sx-kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:20px}
+.sx-kpi{border-radius:14px;padding:12px 12px 11px;background:#f5f6f8;min-width:0}
+.sx-kpi.up{background:#fff1f2}.sx-kpi.dn{background:#eef4ff}
+.sx-kpi small{display:block;font-size:11.5px;font-weight:600;color:#8b95a1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sx-kpi b{display:block;margin-top:4px;font-size:16.5px;font-weight:800;letter-spacing:-.03em;color:#191f28;white-space:nowrap}
+.sx-kpi.up b{color:#f04452}.sx-kpi.dn b{color:#3182f6}
+.sx-sh{display:flex;align-items:baseline;justify-content:space-between;margin:0 0 4px}
+.sx-sh h2{margin:0;font-size:18px;font-weight:800;letter-spacing:-.04em;color:#191f28}
+.sx-sh small{font-size:12.5px;font-weight:600;color:#8b95a1}
+.sx-row{display:flex;align-items:flex-start;gap:14px;padding:13px 0;border-top:1px solid #f2f4f6}
+.sx-sh+.sx-row,.sx-sh+.sx-it{border-top:0}
+.sx-row>span:first-child{flex:none;width:44px;font-size:13.5px;font-weight:700;padding-top:1px}
+.sx-row .up{color:#f04452!important}.sx-row .dn{color:#3182f6!important}
+.sx-words{font-size:15px;line-height:1.55;font-weight:600;color:#333d4b}
+.sx-it{padding:16px 0;border-top:1px solid #f2f4f6}
+.sx-it h3{margin:0;font-size:16px;line-height:1.45;font-weight:700;letter-spacing:-.03em;color:#191f28}
+.sx-it .sx-tx{margin-top:5px}
+.sx-tx{font-size:14.5px;line-height:1.65;font-weight:400;color:#6b7684;letter-spacing:-.02em}
+.sx-no{display:block;font-size:12px;font-weight:700;color:#3182f6;margin-bottom:3px;letter-spacing:.02em}
+.sx-lbl{display:block;font-size:12px;font-weight:600;color:#8b95a1;margin-bottom:3px}
+.sx-tag{font-size:13px;font-weight:700;white-space:nowrap;color:#8b95a1}
+.sx-tag.up{color:#f04452}.sx-tag.dn{color:#3182f6}
+.sx-ith{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.sx-eff{margin-top:6px;font-size:13.5px;font-weight:700;color:#8b95a1}
+.sx-eff.up{color:#f04452}.sx-eff.dn{color:#3182f6}
+.sx-two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0;margin-top:14px;border-top:1px solid #f2f4f6}
+.sx-two>div{padding:14px 0 2px}.sx-two>div:first-child{padding-right:14px;border-right:1px solid #f2f4f6}.sx-two>div:last-child{padding-left:14px}
+.sx-two h4{margin:0 0 8px;font-size:13px;font-weight:700}
+.sx-two h4.up{color:#f04452}.sx-two h4.dn{color:#3182f6}
+.sx-two ul{margin:0;padding:0;list-style:none;display:grid;gap:7px}
+.sx-two li{font-size:14px;line-height:1.5;font-weight:500;color:#4e5968}
+.sx-st{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:13px 0;border-top:1px solid #f2f4f6;font-size:15px}
+.sx-sh+.sx-st{border-top:0}
+.sx-st span{color:#6b7684;font-weight:600}.sx-st b{font-weight:700;color:#191f28;text-align:right}
+.sx-st b.up{color:#f04452}.sx-st b.dn{color:#3182f6}
+.sx-foot{margin-top:4px;font-size:13.5px;line-height:1.6;color:#8b95a1}
+.sx-grp{margin:18px 0 8px;font-size:12.5px;font-weight:700;color:#8b95a1}
+.sx-sh+.sx-grp{margin-top:10px}
+.sx-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px}
+.sx-grid .sx-kpi b{font-size:15.5px;white-space:normal;line-height:1.35}
+.sx-note{margin-top:10px;font-size:13.5px;line-height:1.65;color:#8b95a1}
+.sx-hold-m{margin-top:4px;font-size:12.5px;font-weight:600;color:#8b95a1}
 </style>
 </head>
 <body>
@@ -355,36 +328,38 @@ const shTags=(a,c)=>(a||[]).map(x=>`<span class="sh-tag ${c}">${esc(x)}</span>`)
 function shWhen(S){const t=S.작성||"";return `${md(S.기준일)}${t?" · "+t.slice(11,16)+" 작성":""}`}
 function sihwangCard(){const S=J.시황; if(!S||!S.제목) return "";
  const old=S.기준일!==J.기준일;
- return `<section class="card"><div class="section-head"><div><div class="eyebrow">오늘 시황 · ${esc(shWhen(S))}${old?" · 지난 자료":""}</div><h2 class="title" style="font-size:20px;line-height:1.35">${esc(S.제목)}</h2></div><div class="icon">✎</div></div>
-  <ul class="sx-concl" style="margin-top:12px">${(S.결론||[]).map(x=>`<li style="color:#4a5469;font-size:14.5px">${esc(x)}</li>`).join("")}</ul>
-  <div class="sx-home-pros">${(S.유리||[]).map(x=>`<span class="up">▲ ${esc(x)}</span>`).join("")}${(S.불리||[]).map(x=>`<span class="dn">▼ ${esc(x)}</span>`).join("")}</div>
+ return `<section class="card sx-homecard"><div class="sx-meta">오늘 시황<i></i>${esc(shWhen(S))}${old?"<i></i>지난 자료":""}</div>
+  <h2 class="sx-title" style="font-size:20px">${esc(S.제목)}</h2><div class="sx-lead" style="font-size:14.5px">${shL(S.결론)}</div>
+  ${(S.유리||[]).length?`<div class="sx-row" style="margin-top:14px"><span class="up">유리</span><span class="sx-words">${esc(S.유리.join(" · "))}</span></div>`:""}
+  ${(S.불리||[]).length?`<div class="sx-row"><span class="dn">불리</span><span class="sx-words">${esc(S.불리.join(" · "))}</span></div>`:""}
   <button class="more" onclick="show('sihwang')">시황 전체 보기 ›</button></section>`}
 const shC=d=>d==="up"?"up":d==="dn"?"dn":"";
-const sxT=a=>`<div class="sx-txt">${shL(a)}</div>`;
-function sxCard(ic,t,inner,sub){return `<section class="sx-card"><div class="sx-h"><h2><span class="sx-ic">${ic}</span>${t}</h2>${sub?`<small>${sub}</small>`:""}</div>${inner}</section>`}
-const sxD=r=>{const m=String(r.값||"").match(/([+\-])\s*약?\s*\d/); return m?(m[1]==="+"?"up":"dn"):""};
-function sxKpis(S){const rows=[...((S.한국&&S.한국.표)||[]),...((S.세계&&S.세계.표)||[])];
- const pick=[];const want=[/코스피/,/코스닥/,/원.?달러/,/S&P/,/나스닥/,/반도체/];
- want.forEach(re=>{const r=rows.find(x=>re.test(x.이름)&&!pick.includes(x)); if(r) pick.push(r)});
- return pick.slice(0,6).map(r=>{const nm=String(r.이름).replace(/^미국\s*/,""); const num=/\d/.test(nm.replace(/[^\d,.]/g,""))&&/^(코스피|코스닥)/.test(nm);
-  return `<div class="sx-kpi ${sxD(r)}"><small>${esc(nm)}</small><b class="${sxD(r)}">${esc(r.값)}</b></div>`}).join("")}
-function sxTiles(B){return `<div class="sx-grid">${(B.표||[]).map(r=>`<div class="sx-tile ${sxD(r)}"><small>${esc(r.이름)}</small><b class="${sxD(r)}">${esc(r.값)}</b></div>`).join("")}</div>`}
+const sxD=r=>{if(r.방향==="up"||r.방향==="dn") return r.방향; if(r.방향==="") return ""; const m=String(r.값||"").match(/([+\-])\s*약?\s*\d/); return m?(m[1]==="+"?"up":"dn"):""}; /* 증시에 좋으면 빨강, 나쁘면 파랑 (방향 우선) */
+const sxT=a=>`<div class="sx-tx">${shL(a)}</div>`;
+const sxK=r=>`<div class="sx-kpi ${sxD(r)}"><small>${esc(String(r.이름).replace(/^미국\s*/,"").replace(/필라델피아\s*반도체(지수)?/,"美 반도체"))}</small><b>${esc(r.값)}</b></div>`;
+function sxCard(t,inner,sub){return `<section class="sx-card"><div class="sx-sh"><h2>${t}</h2>${sub?`<small>${sub}</small>`:""}</div>${inner}</section>`}
+function sxKpis(S){const rows=[...((S.한국&&S.한국.표)||[]),...((S.세계&&S.세계.표)||[])],pick=[];
+ [/코스피/,/코스닥/,/원.?달러/,/S&P/,/나스닥/,/반도체/].forEach(re=>{const r=rows.find(x=>re.test(x.이름)&&!pick.includes(x)); if(r) pick.push(r)});
+ return pick.slice(0,6).map(sxK).join("")}
 function sihwangPage(){const S=J.시황;
  if(!S||!S.제목) return `<section class="section"><h1 class="title page-title">시황 분석</h1><div class="card" style="text-align:center;font-weight:800">오늘 시황 없음</div></section>`;
  const old=S.기준일!==J.기준일;
- let h=`<section class="section"><div class="stack" style="gap:14px">`;
- h+=`<section class="sx-hero"><div class="sx-top"><span class="sx-date">${esc(shWhen(S))}${old?" · 지난 자료":""}</span><span class="sx-by">Claude 시황</span></div>
-  <h1 class="sx-title">${esc(S.제목)}</h1><ul class="sx-concl">${(S.결론||[]).map(x=>`<li>${esc(x)}</li>`).join("")}</ul>
+ let h=`<section class="section"><div class="sx-wrap">`;
+ h+=`<section class="sx-card"><div class="sx-meta">${esc(shWhen(S))}<i></i>Claude 시황${old?"<i></i>지난 자료":""}</div>
+  <h1 class="sx-title">${esc(S.제목)}</h1><div class="sx-lead">${shL(S.결론)}</div>
   ${(S.한국||S.세계)?`<div class="sx-kpis">${sxKpis(S)}</div>`:""}</section>`;
- if((S.유리||[]).length||(S.불리||[]).length) h+=`<div class="sx-pros"><div class="sx-pro up"><h4>▲ 유리한 쪽</h4><div class="sx-chips">${(S.유리||[]).map(x=>`<span class="sx-chip">${esc(x)}</span>`).join("")}</div></div><div class="sx-pro dn"><h4>▼ 불리한 쪽</h4><div class="sx-chips">${(S.불리||[]).map(x=>`<span class="sx-chip">${esc(x)}</span>`).join("")}</div></div></div>`;
- if((S.우리||[]).length) h+=sxCard("◎","우리 매매에는",`<div class="sx-us">${S.우리.map(x=>{const t=String(x); const d=/사는 날|상승|오르막/.test(t)?"up":/쉬는 날|하락|중지|내리막/.test(t)?"dn":""; return `<div class="sx-u"><span class="sx-dot ${d}"></span><span>${esc(t)}</span></div>`}).join("")}</div>`);
- if((S.보유||[]).length) h+=sxCard("▦","우리 보유 종목",S.보유.map(x=>`<div class="sx-hold"><div class="sx-hold-top"><b>${esc(x.종목명)}</b><span class="sx-bdg ${shC(x.오늘방향)}">오늘 ${esc(x.오늘||"-")}</span></div><div class="sx-hold-meta">${[x.규칙,x.업종,x.매수일수!=null?`보유 ${x.매수일수}일`:"",x.수익률?`수익률 ${x.수익률}`:""].filter(Boolean).map(v=>`<span>${esc(v)}</span>`).join("")}</div>${sxT(x.이유)}${x.판단?`<div class="sx-eff ${shC(x.판단방향)}">${esc(x.판단)}</div>`:""}</div>`).join(""),S.보유.length+"종목");
- if((S.원인||[]).length) h+=sxCard("?",esc(S.원인제목||"왜 이렇게 움직였나"),S.원인.map((x,i)=>`<div class="sx-it num"><h3><span class="sx-n">${i+1}</span><span>${esc(x.제목)}</span></h3>${sxT(x.내용)}</div>`).join(""));
- if((S.업종||[]).length) h+=sxCard("▤","업종별 흐름",S.업종.map(x=>`<div class="sx-sec"><span class="sx-bar ${shC(x.방향)}"></span><div><div class="sx-sec-top"><b>${esc(x.이름)}</b><span class="sx-bdg ${shC(x.방향)}">${esc(x.표시||"")}</span></div>${sxT(x.이유)}</div></div>`).join(""));
- if(S.전망) h+=sxCard("↗","앞으로 흐름",`${sxT(S.전망.요약)}<div class="sx-out">${(S.전망.반등||[]).length?`<div class="sx-case up"><h4>▲ 오르려면</h4><ul>${S.전망.반등.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>`:""}${(S.전망.하락||[]).length?`<div class="sx-case dn"><h4>▼ 더 빠지면</h4><ul>${S.전망.하락.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>`:""}</div>`);
- else if((S.다음||[]).length) h+=sxCard("↗","다음에 볼 것",sxT(S.다음));
- if((S.정치||[]).length) h+=sxCard("◆","정책 · 인물 · 사건",S.정치.map(x=>`<div class="sx-it">${x.구분?`<span class="sx-kind">${esc(x.구분)}</span>`:""}<h3 style="margin-top:0">${esc(x.제목)}</h3><div class="sx-txt">${shL(x.내용)}</div>${x.영향?`<div class="sx-eff ${shC(x.방향)}">${x.방향==="up"?"▲ ":x.방향==="dn"?"▼ ":""}${esc(x.영향)}</div>`:""}</div>`).join(""));
- if(S.한국||S.세계) h+=sxCard("#","오늘 숫자",`${S.한국?`<div class="sx-sub">한국</div>${sxTiles(S.한국)}${(S.한국.해설||[]).length?`<div class="sx-note">${shL(S.한국.해설)}</div>`:""}`:""}${S.세계?`<div class="sx-sub">세계 · 지난밤</div>${sxTiles(S.세계)}${(S.세계.해설||[]).length?`<div class="sx-note">${shL(S.세계.해설)}</div>`:""}`:""}`);
+ if((S.유리||[]).length||(S.불리||[]).length) h+=sxCard("오늘 유리·불리",`${(S.유리||[]).length?`<div class="sx-row"><span class="up">유리</span><span class="sx-words">${esc(S.유리.join(" · "))}</span></div>`:""}${(S.불리||[]).length?`<div class="sx-row"><span class="dn">불리</span><span class="sx-words">${esc(S.불리.join(" · "))}</span></div>`:""}`);
+ if((S.우리||[]).length) h+=sxCard("우리 매매",S.우리.map(x=>{const t=String(x),i=t.indexOf(":"); if(i<0) return `<div class="sx-foot" style="margin-top:10px">${esc(t)}</div>`;
+   const v=t.slice(i+1).trim(),d=/사는 날|상승|오르막/.test(v)?"up":/쉬는 날|하락|중지|내리막/.test(v)?"dn":"";
+   return `<div class="sx-st"><span>${esc(t.slice(0,i))}</span><b class="${d}">${esc(v)}</b></div>`}).join(""));
+ if((S.보유||[]).length) h+=sxCard("보유 종목",S.보유.map(x=>`<div class="sx-it"><div class="sx-ith"><h3>${esc(x.종목명)}</h3><span class="sx-tag ${shC(x.오늘방향)}">오늘 ${esc(x.오늘||"-")}</span></div><div class="sx-hold-m">${[x.규칙,x.업종,x.매수일수!=null?`보유 ${x.매수일수}일`:"",x.수익률?`수익률 ${x.수익률}`:""].filter(Boolean).map(esc).join(" · ")}</div>${sxT(x.이유)}${x.판단?`<div class="sx-eff ${shC(x.판단방향)}">${esc(x.판단)}</div>`:""}</div>`).join(""),S.보유.length+"종목");
+ if((S.원인||[]).length) h+=sxCard(esc(S.원인제목||"왜 이렇게 움직였나"),S.원인.map((x,i)=>`<div class="sx-it"><span class="sx-no">${String(i+1).padStart(2,"0")}</span><h3>${esc(x.제목)}</h3>${sxT(x.내용)}</div>`).join(""));
+ if((S.업종||[]).length) h+=sxCard("업종별 흐름",S.업종.map(x=>`<div class="sx-it"><div class="sx-ith"><h3>${esc(x.이름)}</h3><span class="sx-tag ${shC(x.방향)}">${x.방향==="up"?"▲ ":x.방향==="dn"?"▼ ":""}${esc(x.표시||"")}</span></div>${sxT(x.이유)}</div>`).join(""));
+ if(S.전망) h+=sxCard("앞으로 흐름",`<div class="sx-tx" style="color:#4e5968;font-size:15px;margin-top:6px">${shL(S.전망.요약)}</div><div class="sx-two">${(S.전망.반등||[]).length?`<div><h4 class="up">오르려면</h4><ul>${S.전망.반등.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>`:"<div></div>"}${(S.전망.하락||[]).length?`<div><h4 class="dn">더 빠지려면</h4><ul>${S.전망.하락.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>`:"<div></div>"}</div>`);
+ else if((S.다음||[]).length) h+=sxCard("다음에 볼 것",sxT(S.다음));
+ if((S.정치||[]).length) h+=sxCard("정책 · 인물 · 사건",S.정치.map(x=>`<div class="sx-it">${x.구분?`<span class="sx-lbl">${esc(x.구분)}</span>`:""}<h3>${esc(x.제목)}</h3>${sxT(x.내용)}${x.영향?`<div class="sx-eff ${shC(x.방향)}">${esc(x.영향)}</div>`:""}</div>`).join(""));
+ const grp=(t,B)=>B?`<div class="sx-grp">${t}</div><div class="sx-grid">${(B.표||[]).map(sxK).join("")}</div>${(B.해설||[]).length?`<div class="sx-note">${shL(B.해설)}</div>`:""}`:"";
+ if(S.한국||S.세계) h+=sxCard("오늘 숫자",grp("한국",S.한국)+grp("세계 · 지난밤",S.세계));
  return h+`</div></section>`}
 function render(){
   const G=g(); if(!G) return; try{localStorage.setItem("rule",RID)}catch(e){}
