@@ -10,6 +10,7 @@
      같은 폴더의 앱자료.json(노드 컴퓨터 여러규칙모의매매 v11 + 앱자료보강 v1 이 매일 밤 만듦)을 읽어서 보여 줌
      v8 변경: 박정호가 준 디자인(남색 큰 카드·아래 메뉴 4개·둥근 카드)으로 화면을 다시 짬. 이익 빨강·손해 파랑, 양옆 스크롤 없음.
               보여 주는 내용과 계산은 v7과 같음
+     v8.6 변경(26-12-25-01시15분): 첫 화면 = 실전 계좌(real.json) → 모의 보유 종목(매수가·현재가·손절~익절 막대·매도 예정일·D-day·자세히) → 오늘 체결 → 장부별 수익률, 나머지는 "더 보기" 안에 접음. 주소 끝 #real #hold #trade 로 바로 이동
      v8.5 변경(26-12-24-09시55분, 11시 고침: 글씨 크게·보유 종목에 손절~익절 막대, 10시30분 고침: 흰 배경·여백 위주로 다듬음, 숫자 네모는 증시에 좋으면 빨강·나쁘면 파랑(환율·금리·유가 오름=파랑)): 시황 화면 디자인 새로 (남색 요약 카드·핵심 숫자 6칸·유리/불리 나눔·업종 색 막대·전망 두 칸·숫자 칸 펼침)
      v8.4 변경(26-12-08-02시05분): 규칙 고르기를 주력매매·선점매매·통합계좌 3개로 (나머지는 노드에서만 기록)
      v8.3 변경(26-12-06-02시15분): 뉴스 제목 목록 빼기, 시황을 원인·업종·전망·보유 종목 중심으로
@@ -236,13 +237,38 @@ details[open]>summary .ar{display:inline-block;transform:rotate(180deg)}
 .sx-gl{display:flex;justify-content:space-between;margin-top:7px;font-size:13px;font-weight:600;color:#8b95a1}
 .sx-gl .dn{color:#3182f6!important}.sx-gl .up{color:#f04452!important}
 .sx-hd .sx-tx{margin-top:8px}
+
+/* v8.6 첫 화면 (26-12-25) */
+.v6 *{white-space:nowrap;box-sizing:border-box}
+.v6{padding:4px 2px 0}
+.v6-hd{font-size:17px;font-weight:800;margin:20px 4px 8px;display:flex;align-items:center;gap:8px;color:#1B1F2A}
+.v6-chip{font-size:12px;padding:2px 9px;border-radius:10px;font-weight:700}
+.v6-cd{background:#fff;border-radius:14px;padding:14px;margin-bottom:10px;overflow:hidden;box-shadow:0 1px 3px rgba(20,30,60,.06)}
+.v6-row{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.v6-nm{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;font-size:18px;font-weight:800}
+.v6-pc{flex:none;font-size:22px;font-weight:800}
+.v6-k{font-size:13px;color:#7A8194}
+.v6-pg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}
+.v6-pb{background:#F5F6FA;border-radius:10px;padding:6px 10px;overflow:hidden}
+.v6-pl{font-size:11px;color:#7A8194}.v6-pv{font-size:16px;font-weight:800}
+.v6-bar{display:flex;height:6px;border-radius:3px;margin:14px 0 6px;position:relative}
+.v6-dot{position:absolute;top:-4px;width:14px;height:14px;border-radius:50%;background:#fff;border:3px solid #1B1F2A;margin-left:-7px}
+.v6-real{background:#22306E;border-radius:18px;padding:18px 16px;margin-top:6px;color:#fff;overflow:hidden;position:relative}
+.v6-real .ci{position:absolute;right:-40px;top:-40px;width:150px;height:150px;border-radius:50%;background:#2E3F8F}
+.v6-real .in{position:relative}.v6-real .l{font-size:13px;color:#B9C2EA}
+.v6-real .box{background:#2E3F8F;border-radius:12px;padding:10px 12px;margin-top:10px}
+.v6-more{background:#fff;border-radius:14px;padding:14px;text-align:center;font-size:16px;color:#2B3A8C;margin-top:12px;font-weight:800;list-style:none;cursor:pointer}
+.v6-more::-webkit-details-marker{display:none}
+.v6-det{font-size:14px;color:#4A5168;margin-top:8px;line-height:1.7;white-space:normal}
+.v6-det *{white-space:normal}
+.v6 .up{color:#E03131}.v6 .dn{color:#1C64D9}.v6 .zr{color:#1B1F2A}
 </style>
 </head>
 <body>
 <div class="app">
   <header class="topbar">
     <button class="brand" onclick="show('home')"><span class="logo"></span><span>알라딘<small>모의매매</small></span></button>
-    <div class="rulepick"><select id="rule" aria-label="규칙 고르기"></select><span class="ver">v8.5</span></div>
+    <div class="rulepick"><select id="rule" aria-label="규칙 고르기"></select><span class="ver">v8.6</span></div>
   </header>
   <div id="stale"></div>
   <main id="home" class="screen active"><div class="stack" id="homeBody"><div class="card" style="text-align:center">자료 읽는 중</div></div></main>
@@ -250,7 +276,7 @@ details[open]>summary .ar{display:inline-block;transform:rotate(180deg)}
   <main id="trades" class="screen"></main>
   <main id="market" class="screen"></main>
   <main id="sihwang" class="screen"></main>
-  <div class="footer">모의투자<br>v8.5 · 26-12-24-09시55분 · 일목균형표방<br><span id="made"></span></div>
+  <div class="footer">모의투자<br>v8.6 · 26-12-25-01시15분 · 일목균형표방<br><span id="made"></span></div>
 </div>
 <nav class="bottom">
   <button class="active" data-tab="home" onclick="show('home')"><i>⌂</i><span>홈</span></button>
@@ -384,6 +410,41 @@ function sihwangPage(){const S=J.시황;
  const grp=(t,B)=>B?`<div class="sx-grp">${t}</div><div class="sx-grid">${(B.표||[]).map(sxK).join("")}</div>${(B.해설||[]).length?`<div class="sx-note">${shL(B.해설)}</div>`:""}`:"";
  if(S.한국||S.세계) h+=sxCard("오늘 숫자",grp("한국",S.한국)+grp("세계 · 지난밤",S.세계));
  return h+`</div></section>`}
+
+/* v8.6 첫 화면 함수 (26-12-25 일목균형표방) */
+const HOL=["2026-12-25","2026-12-31","2027-01-01","2027-02-08","2027-02-09","2027-03-01","2027-05-05","2027-05-13","2027-08-16","2027-09-14","2027-09-15","2027-09-16","2027-10-04","2027-10-11","2027-12-24","2027-12-31"];
+function addTD(d,n){const t=new Date(d+"T00:00:00Z"); let k=0; while(k<n){t.setUTCDate(t.getUTCDate()+1); const w=t.getUTCDay(), s=t.toISOString().slice(0,10); if(w>0&&w<6&&!HOL.includes(s)) k++} return t.toISOString().slice(0,10)}
+const n0=v=>v==null?"-":Math.round(v).toLocaleString("ko-KR");
+const mdS=s=>s?`${+s.slice(5,7)}월 ${+s.slice(8,10)}일`:"";
+let REAL=null;
+function v6Real(){const R=REAL; if(!R||!R.보유) return "";
+  const t=R.기록시각||"", rows=R.보유.map(x=>`<div class="box"><div class="v6-row"><span class="v6-nm" style="font-size:16px">${esc(x.name)}</span><span style="flex:none;font-size:16px;font-weight:800;color:${x.ret>0?"#FF8A8A":x.ret<0?"#8FB8FF":"#fff"}">${pct(x.ret)}</span></div>
+    <div class="v6-row" style="margin-top:3px"><span class="l" style="font-size:12px">${x.qty}주${x.note?" · "+esc(x.note):""}</span><span class="l" style="font-size:12px">${x.sell?esc(x.sell)+" 매도 예정":n0(x.buy)+" → "+n0(x.cur)}</span></div></div>`).join("");
+  const tr=R.합계?R.합계.ret:null;
+  return `<section class="v6-real" id="real"><div class="ci"></div><div class="in"><div class="v6-row"><span class="l">실전 계좌</span><span class="l" style="font-size:12px">${t.slice(5,7)&&(+t.slice(5,7))+"-"+t.slice(8,10)} ${t.slice(11,16)}</span></div>
+   <div style="font-size:38px;font-weight:800;margin-top:6px;color:${tr>0?"#FF8A8A":tr<0?"#8FB8FF":"#fff"}">${pct(tr)}</div><div class="l">총 수익률</div>${rows||`<div class="box l">보유 종목 없음</div>`}</div></section>`}
+function v6Hold(x){const up=x.수익률>0, dn=x.수익률<0, col=up?"#E03131":dn?"#1C64D9":"#B3B9C6";
+  const lo=x.손절가, hi=x.익절가; let pos=null; if(lo!=null&&hi!=null&&hi>lo) pos=Math.max(2,Math.min(98,(x.현재가-lo)/(hi-lo)*100));
+  const left=(x.보유한도!=null&&x.보유일!=null)?Math.max(0,x.보유한도-x.보유일):null, sd=left!=null?addTD(J.기준일,left+1):null;
+  const why=[x.신고가!=null?`1년 고점의 ${Math.round(x.신고가)}%`:"",x.흔들림!=null?`흔들림 ${x.흔들림}`:"",x.무리?`${esc(x.무리)} 무리`:""].filter(Boolean).join(" · ");
+  const cd=(J.회사설명||{})[x.종목코드];
+  return `<div class="v6-cd" style="border-left:5px solid ${col};border-radius:0 14px 14px 0">
+   <div class="v6-k">${esc(x.계좌||"")} · ${(x.매수일||"").slice(5).replace("-","-")} 매수</div>
+   <div class="v6-row" style="margin-top:2px"><span class="v6-nm">${esc(x.종목명)}</span><span class="v6-pc ${cls(x.수익률)}">${pct(x.수익률)}</span></div>
+   <div class="v6-pg"><div class="v6-pb"><div class="v6-pl">매수가</div><div class="v6-pv">${n0(x.매수가)}</div></div><div class="v6-pb"><div class="v6-pl">현재가</div><div class="v6-pv ${cls(x.수익률)}">${n0(x.현재가)}</div></div></div>
+   ${pos!=null?`<div class="v6-bar"><div style="flex:${pos};background:#C9DAF8;border-radius:3px 0 0 3px"></div><div style="flex:${100-pos};background:#F9D3D3;border-radius:0 3px 3px 0"></div><div class="v6-dot" style="left:${pos}%"></div></div>
+   <div class="v6-row" style="font-size:13px"><span class="dn">손절 ${n0(lo)}</span><span class="up">익절 ${n0(hi)}</span></div>`:""}
+   <div class="v6-row" style="margin-top:10px"><span class="v6-chip" style="background:#F1F3F8;color:#4A5168">${sd?mdS(sd)+" 매도 예정":"고점 -20% 때 매도"}</span>${left!=null?`<span class="v6-chip" style="background:#2B3A8C;color:#fff">D-${left}</span>`:""}</div>
+   <details><summary style="font-size:14px;color:#1C64D9;margin-top:8px;list-style:none;cursor:pointer">자세히 ▾</summary><div class="v6-det">${cd?esc(cd)+"<br>":""}고른 이유: ${why||"-"}<br>매수일 ${md(x.매수일)} · 보유 ${x.보유일??"-"}일 · 최대 ${x.보유한도??"-"}일</div></details></div>`}
+function v6Top(G){const H=G.보유||[]; let h=`<div class="v6">`+v6Real();
+  h+=`<div class="v6-hd" id="hold">모의 보유 <span class="v6-chip" style="background:#E6EAFB;color:#2B3A8C">${esc(NAMES[RID]||RID)} · ${H.length}종목</span></div>`;
+  h+=H.length?H.map(v6Hold).join(""):`<div class="v6-cd" style="text-align:center;font-size:16px;font-weight:800">보유 종목 없음<div class="v6-k" style="margin-top:4px">${J.장세&&J.장세.사는날?"현금 100%":"현금 100% · 매수 중지 구간"}</div></div>`;
+  const D=J.기준일, buys=H.filter(x=>x.매수일===D).map(x=>[x.종목명,"매수",x.계좌]), sells=(G.오늘매도||[]).map(x=>[x.종목명||x.name,"매도",x.계좌||""]), rt=(REAL&&REAL.오늘체결)||[];
+  const all=[...rt.map(x=>[x.name,x.side,"실전"]),...sells,...buys];
+  if(all.length) h+=`<div class="v6-hd" id="trade">오늘 체결 <span class="v6-k" style="font-weight:400">${md(D)}</span></div><div class="v6-cd" style="padding:6px 14px">`+all.map((x,i)=>`<div class="v6-row" style="padding:8px 0;${i<all.length-1?"border-bottom:1px solid #F0F1F5":""}"><span class="v6-nm" style="font-size:16px;font-weight:600">${esc(x[0])} <span class="v6-k">${esc(x[2])}</span></span><span class="v6-chip" style="flex:none;background:${x[1]==="매수"?"#FDE8E8":"#E3EDFC"};color:${x[1]==="매수"?"#C92A2A":"#1C64D9"}">${esc(x[1])}</span></div>`).join("")+`</div>`;
+  const rs=["TH","R9E","SJ"].filter(r=>J.규칙[r]);
+  h+=`<div class="v6-hd">장부별 수익률</div><div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px">`+rs.map(r=>`<div class="v6-cd" style="margin:0"><div class="v6-k">${esc(NAMES[r]||r)}</div><div class="${cls(J.규칙[r].수익률)}" style="font-size:22px;font-weight:800;margin-top:2px">${pct(J.규칙[r].수익률)}</div></div>`).join("")+`</div>`;
+  return h+`</div>`}
 function render(){
   const G=g(); if(!G) return; try{localStorage.setItem("rule",RID)}catch(e){}
   const ev=G.평가||[], now=ev.length?ev[ev.length-1][1]:G.평가금액, yd=ev.length>1?ev[ev.length-2][1]:null;
@@ -459,7 +520,8 @@ function render(){
     <details><summary>11/02~ ${rs.length}개 전략 <span class="ar">▾</span></summary>${rs.map(r=>kv(`<b style="color:#172033">${esc(NAMES[r]||r)}</b>`,P(J.규칙[r].수익률,2))).join("")}
     <div class="note" style="font-size:14px">백테스트 2019.11~ · ${esc(label)}<br>연수익률 ${pct(G.미리보기_연수익)} · MDD ${pct(G.미리보기_최대낙폭)}</div></details></section>`;}
 
-  document.getElementById("homeBody").innerHTML=h;
+  document.getElementById("homeBody").innerHTML=v6Top(G)+`<details class="v6" id="more6"><summary class="v6-more">더 보기 ▾</summary><div style="margin-top:12px">${h}</div></details>`;
+  {const hs=(location.hash||"").slice(1); if(hs){const el=document.getElementById(hs); if(el){if(hs!=="real"&&hs!=="hold"&&hs!=="trade"){const m=document.getElementById("more6"); if(m) m.open=true} setTimeout(()=>el.scrollIntoView({behavior:"smooth"}),50)}}}
 
   document.getElementById("holdings").innerHTML=`<section class="section"><div class="eyebrow">보유 ${H.length}종목</div><h1 class="title page-title">보유 종목</h1>${H.length?holdingGrid(H,0,"p"):`<div class="card" style="text-align:center;font-weight:800">보유 종목 없음</div>`}</section>`;
   document.getElementById("trades").innerHTML=`<section class="section"><div class="eyebrow">${esc(label)}</div><h1 class="title page-title">매도 내역</h1><div class="page-sub">${T.length?`${T.length}건 · 승률 ${Math.round(win/T.length*100)}%`:"매도 내역 없음"}</div>${T.length?`<section class="card">${T.map(tradeRow).join("")}</section>`:""}</section>`;
@@ -482,7 +544,7 @@ fetch("앱자료.json?t="+Date.now()).then(r=>r.json()).then(j=>{
    if(n>=2) document.getElementById("stale").innerHTML=`<div class="stale">자료가 오래됐습니다<br>${md(j.기준일)} 이후 ${n}거래일 갱신 안 됨<br>노드 컴퓨터를 확인하세요</div>`}
   const hm=t=>t?`${+t.slice(5,7)}/${t.slice(8,10)} ${t.slice(11,16)}`:"";
   document.getElementById("made").innerHTML=`${md(j.기준일)} 장 마감 기준<br>자료 ${hm(j.만든시각)}`+(j.보강?` · 보강 ${hm(j.보강.시각)}`:"");
-  render();
+  fetch("real.json?t="+Date.now()).then(r=>r.ok?r.json():null).then(x=>{REAL=x; render()}).catch(()=>render());
 }).catch(e=>{document.getElementById("homeBody").innerHTML=`<div class="card" style="text-align:center">자료를 읽지 못했습니다</div>`});
 </script>
 <!-- 방: 일목균형표방 -->
