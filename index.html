@@ -10,7 +10,7 @@
      같은 폴더의 앱자료.json(노드 컴퓨터 여러규칙모의매매 v11 + 앱자료보강 v1 이 매일 밤 만듦)을 읽어서 보여 줌
      v8 변경: 박정호가 준 디자인(남색 큰 카드·아래 메뉴 4개·둥근 카드)으로 화면을 다시 짬. 이익 빨강·손해 파랑, 양옆 스크롤 없음.
               보여 주는 내용과 계산은 v7과 같음
-     v8.5 변경(26-12-24-09시55분): 시황 화면 디자인 새로 (남색 요약 카드·핵심 숫자 6칸·유리/불리 나눔·업종 색 막대·전망 두 칸·숫자 칸 펼침)
+     v8.5 변경(26-12-24-09시55분, 10시05분 고침: 맨 위 요약 카드 흰 배경, 숫자 칸은 값이 + 면 빨강 네모, - 면 파랑 네모, 부호 없으면 무색): 시황 화면 디자인 새로 (남색 요약 카드·핵심 숫자 6칸·유리/불리 나눔·업종 색 막대·전망 두 칸·숫자 칸 펼침)
      v8.4 변경(26-12-08-02시05분): 규칙 고르기를 주력매매·선점매매·통합계좌 3개로 (나머지는 노드에서만 기록)
      v8.3 변경(26-12-06-02시15분): 뉴스 제목 목록 빼기, 시황을 원인·업종·전망·보유 종목 중심으로
      v8.2 변경(26-12-06-02시00분): 시황 탭·홈 시황 카드 추가 (앱자료.json 의 "시황")
@@ -241,6 +241,16 @@ details[open]>summary .ar{display:inline-block;transform:rotate(180deg)}
 .sx-home-pros{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
 .sx-home-pros span{border-radius:9px;padding:5px 9px;font-size:13.5px;font-weight:800}
 .sx-home-pros .up{background:var(--upbg)}.sx-home-pros .dn{background:var(--dnbg)}
+.sx-kpi.up{background:#fdeef0;border-color:#fdeef0}.sx-kpi.dn{background:#eaf1fd;border-color:#eaf1fd}
+.sx-kpi.up small,.sx-kpi.dn small{color:#5e6a80}
+.sx-kpi.up b{color:var(--up)!important}.sx-kpi.dn b{color:var(--dn)!important}
+.sx-tile.up{background:var(--upbg)}.sx-tile.dn{background:var(--dnbg)}
+.sx-hero{color:var(--ink);background:#fff;border:1px solid var(--line);box-shadow:0 10px 28px rgba(35,50,90,.06)}
+.sx-hero:after{display:none}
+.sx-date{color:#9aa5b9}.sx-by{color:#4653c7;background:#eef0ff}
+.sx-concl li{color:#4a5469}.sx-concl li:before{background:#5564e9}
+.sx-kpi{background:#f7f8fb;border-color:#f7f8fb}.sx-kpi small{color:#7d88a0}.sx-kpi b{color:var(--ink)}
+.sx-kpi.up{background:var(--upbg);border-color:var(--upbg)}.sx-kpi.dn{background:var(--dnbg);border-color:var(--dnbg)}
 </style>
 </head>
 <body>
@@ -352,12 +362,13 @@ function sihwangCard(){const S=J.시황; if(!S||!S.제목) return "";
 const shC=d=>d==="up"?"up":d==="dn"?"dn":"";
 const sxT=a=>`<div class="sx-txt">${shL(a)}</div>`;
 function sxCard(ic,t,inner,sub){return `<section class="sx-card"><div class="sx-h"><h2><span class="sx-ic">${ic}</span>${t}</h2>${sub?`<small>${sub}</small>`:""}</div>${inner}</section>`}
+const sxD=r=>{const m=String(r.값||"").match(/([+\-])\s*약?\s*\d/); return m?(m[1]==="+"?"up":"dn"):""};
 function sxKpis(S){const rows=[...((S.한국&&S.한국.표)||[]),...((S.세계&&S.세계.표)||[])];
  const pick=[];const want=[/코스피/,/코스닥/,/원.?달러/,/S&P/,/나스닥/,/반도체/];
  want.forEach(re=>{const r=rows.find(x=>re.test(x.이름)&&!pick.includes(x)); if(r) pick.push(r)});
  return pick.slice(0,6).map(r=>{const nm=String(r.이름).replace(/^미국\s*/,""); const num=/\d/.test(nm.replace(/[^\d,.]/g,""))&&/^(코스피|코스닥)/.test(nm);
-  return `<div class="sx-kpi"><small>${esc(nm)}</small><b class="${shC(r.방향)}">${esc(r.값)}</b></div>`}).join("")}
-function sxTiles(B){return `<div class="sx-grid">${(B.표||[]).map(r=>`<div class="sx-tile"><small>${esc(r.이름)}</small><b class="${shC(r.방향)}">${esc(r.값)}</b></div>`).join("")}</div>`}
+  return `<div class="sx-kpi ${sxD(r)}"><small>${esc(nm)}</small><b class="${sxD(r)}">${esc(r.값)}</b></div>`}).join("")}
+function sxTiles(B){return `<div class="sx-grid">${(B.표||[]).map(r=>`<div class="sx-tile ${sxD(r)}"><small>${esc(r.이름)}</small><b class="${sxD(r)}">${esc(r.값)}</b></div>`).join("")}</div>`}
 function sihwangPage(){const S=J.시황;
  if(!S||!S.제목) return `<section class="section"><h1 class="title page-title">시황 분석</h1><div class="card" style="text-align:center;font-weight:800">오늘 시황 없음</div></section>`;
  const old=S.기준일!==J.기준일;
