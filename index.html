@@ -520,7 +520,7 @@ function render(){
     <details><summary>11/02~ ${rs.length}개 전략 <span class="ar">▾</span></summary>${rs.map(r=>kv(`<b style="color:#172033">${esc(NAMES[r]||r)}</b>`,P(J.규칙[r].수익률,2))).join("")}
     <div class="note" style="font-size:14px">백테스트 2019.11~ · ${esc(label)}<br>연수익률 ${pct(G.미리보기_연수익)} · MDD ${pct(G.미리보기_최대낙폭)}</div></details></section>`;}
 
-  document.getElementById("homeBody").innerHTML=v6Top(G)+`<details class="v6" id="more6"><summary class="v6-more">더 보기 ▾</summary><div style="margin-top:12px">${h}</div></details>`;
+  document.getElementById("homeBody").innerHTML=v6Top(G)+`<details id="more6"><summary class="v6-more">더 보기 ▾</summary><div style="margin-top:12px">${h}</div></details>`;
   {const hs=(location.hash||"").slice(1); if(hs){const el=document.getElementById(hs); if(el){if(hs!=="real"&&hs!=="hold"&&hs!=="trade"){const m=document.getElementById("more6"); if(m) m.open=true} setTimeout(()=>el.scrollIntoView({behavior:"smooth"}),50)}}}
 
   document.getElementById("holdings").innerHTML=`<section class="section"><div class="eyebrow">보유 ${H.length}종목</div><h1 class="title page-title">보유 종목</h1>${H.length?holdingGrid(H,0,"p"):`<div class="card" style="text-align:center;font-weight:800">보유 종목 없음</div>`}</section>`;
