@@ -5,11 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="light" />
 <meta name="theme-color" content="#19254c" />
-<title>알라딘 모의매매</title>
+<title>알라딘 매매</title>
 <!-- 파일: index.html (모의매매앱_v8-1_26-12-02-20시45분_일목균형표방) / 방: 일목균형표방
      같은 폴더의 앱자료.json(노드 컴퓨터 여러규칙모의매매 v11 + 앱자료보강 v1 이 매일 밤 만듦)을 읽어서 보여 줌
      v8 변경: 박정호가 준 디자인(남색 큰 카드·아래 메뉴 4개·둥근 카드)으로 화면을 다시 짬. 이익 빨강·손해 파랑, 양옆 스크롤 없음.
               보여 주는 내용과 계산은 v7과 같음
+     v8.7 변경(26-12-26-02시40분): 실전·모의 완전 분리 — 아래 메뉴 실전·모의·시황·시장. 실전 화면은 real.json 만, 모의 화면은 장부별 수익률(통합 크게 + 주력·선점 두 칸)·보유 종목·접은 예전 화면. 앱 이름 "알라딘 매매". #real 실전 · #hold 모의 · #trade 실전 체결
      v8.6 변경(26-12-25-01시15분): 첫 화면 = 실전 계좌(real.json) → 모의 보유 종목(매수가·현재가·손절~익절 막대·매도 예정일·D-day·자세히) → 오늘 체결 → 장부별 수익률, 나머지는 "더 보기" 안에 접음. 주소 끝 #real #hold #trade 로 바로 이동
      v8.5 변경(26-12-24-09시55분, 11시 고침: 글씨 크게·보유 종목에 손절~익절 막대, 10시30분 고침: 흰 배경·여백 위주로 다듬음, 숫자 네모는 증시에 좋으면 빨강·나쁘면 파랑(환율·금리·유가 오름=파랑)): 시황 화면 디자인 새로 (남색 요약 카드·핵심 숫자 6칸·유리/불리 나눔·업종 색 막대·전망 두 칸·숫자 칸 펼침)
      v8.4 변경(26-12-08-02시05분): 규칙 고르기를 주력매매·선점매매·통합계좌 3개로 (나머지는 노드에서만 기록)
@@ -267,22 +268,22 @@ details[open]>summary .ar{display:inline-block;transform:rotate(180deg)}
 <body>
 <div class="app">
   <header class="topbar">
-    <button class="brand" onclick="show('home')"><span class="logo"></span><span>알라딘<small>모의매매</small></span></button>
-    <div class="rulepick"><select id="rule" aria-label="규칙 고르기"></select><span class="ver">v8.6</span></div>
+    <button class="brand" onclick="show('home')"><span class="logo"></span><span style="white-space:nowrap">알라딘 매매</span></button>
+    <div class="rulepick"><select id="rule" aria-label="규칙 고르기"></select><span class="ver">v8.7</span></div>
   </header>
   <div id="stale"></div>
   <main id="home" class="screen active"><div class="stack" id="homeBody"><div class="card" style="text-align:center">자료 읽는 중</div></div></main>
+  <main id="mock" class="screen"><div class="stack" id="mockBody"></div></main>
   <main id="holdings" class="screen"></main>
   <main id="trades" class="screen"></main>
   <main id="market" class="screen"></main>
   <main id="sihwang" class="screen"></main>
-  <div class="footer">모의투자<br>v8.6 · 26-12-25-01시15분 · 일목균형표방<br><span id="made"></span></div>
+  <div class="footer">알라딘 매매<br>v8.7 · 26-12-26-02시40분 · 일목균형표방<br><span id="made"></span></div>
 </div>
 <nav class="bottom">
-  <button class="active" data-tab="home" onclick="show('home')"><i>⌂</i><span>홈</span></button>
+  <button class="active" data-tab="home" onclick="show('home')"><i>₩</i><span>실전</span></button>
+  <button data-tab="mock" onclick="show('mock')"><i>▦</i><span>모의</span></button>
   <button data-tab="sihwang" onclick="show('sihwang')"><i>✎</i><span>시황</span></button>
-  <button data-tab="holdings" onclick="show('holdings')"><i>▦</i><span>보유</span></button>
-  <button data-tab="trades" onclick="show('trades')"><i>☰</i><span>매도내역</span></button>
   <button data-tab="market" onclick="show('market')"><i>◔</i><span>시장</span></button>
 </nav>
 <script>
@@ -416,7 +417,7 @@ const HOL=["2026-12-25","2026-12-31","2027-01-01","2027-02-08","2027-02-09","202
 function addTD(d,n){const t=new Date(d+"T00:00:00Z"); let k=0; while(k<n){t.setUTCDate(t.getUTCDate()+1); const w=t.getUTCDay(), s=t.toISOString().slice(0,10); if(w>0&&w<6&&!HOL.includes(s)) k++} return t.toISOString().slice(0,10)}
 const n0=v=>v==null?"-":Math.round(v).toLocaleString("ko-KR");
 const mdS=s=>s?`${+s.slice(5,7)}월 ${+s.slice(8,10)}일`:"";
-let REAL=null;
+let REAL=null, HASHDONE=false;
 function v6Real(){const R=REAL; if(!R||!R.보유) return "";
   const t=R.기록시각||"", rows=R.보유.map(x=>`<div class="box"><div class="v6-row"><span class="v6-nm" style="font-size:16px">${esc(x.name)}</span><span style="flex:none;font-size:16px;font-weight:800;color:${x.ret>0?"#FF8A8A":x.ret<0?"#8FB8FF":"#fff"}">${pct(x.ret)}</span></div>
     <div class="v6-row" style="margin-top:3px"><span class="l" style="font-size:12px">${x.qty}주${x.note?" · "+esc(x.note):""}</span><span class="l" style="font-size:12px">${x.sell?esc(x.sell)+" 매도 예정":n0(x.buy)+" → "+n0(x.cur)}</span></div></div>`).join("");
@@ -444,6 +445,29 @@ function v6Top(G){const H=G.보유||[]; let h=`<div class="v6">`+v6Real();
   if(all.length) h+=`<div class="v6-hd" id="trade">오늘 체결 <span class="v6-k" style="font-weight:400">${md(D)}</span></div><div class="v6-cd" style="padding:6px 14px">`+all.map((x,i)=>`<div class="v6-row" style="padding:8px 0;${i<all.length-1?"border-bottom:1px solid #F0F1F5":""}"><span class="v6-nm" style="font-size:16px;font-weight:600">${esc(x[0])} <span class="v6-k">${esc(x[2])}</span></span><span class="v6-chip" style="flex:none;background:${x[1]==="매수"?"#FDE8E8":"#E3EDFC"};color:${x[1]==="매수"?"#C92A2A":"#1C64D9"}">${esc(x[1])}</span></div>`).join("")+`</div>`;
   const rs=["TH","R9E","SJ"].filter(r=>J.규칙[r]);
   h+=`<div class="v6-hd">장부별 수익률</div><div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px">`+rs.map(r=>`<div class="v6-cd" style="margin:0"><div class="v6-k">${esc(NAMES[r]||r)}</div><div class="${cls(J.규칙[r].수익률)}" style="font-size:22px;font-weight:800;margin-top:2px">${pct(J.규칙[r].수익률)}</div></div>`).join("")+`</div>`;
+  return h+`</div>`}
+
+/* v8.7 실전·모의 분리 (26-12-26 일목균형표방) */
+const pct2=v=>pct(v,2);
+function v7Real(){const R=REAL; if(!R) return `<div class="v6"><div class="v6-cd" style="text-align:center;font-size:16px;font-weight:800;margin-top:8px">실전 자료를 읽지 못했습니다</div></div>`;
+  const t=R.기록시각||"", tr=R.합계?R.합계.ret:null, H=R.보유||[], T=R.오늘체결||[];
+  let h=`<div class="v6"><section class="v6-real" id="real"><div class="ci"></div><div class="in"><div class="v6-row"><span class="l" style="font-size:14px">실전 계좌</span><span class="l" style="font-size:12px">${t?(+t.slice(5,7))+"-"+t.slice(8,10)+" "+t.slice(11,16):""}</span></div>
+   <div style="font-size:40px;font-weight:800;margin-top:6px;color:${tr>0?"#FF8A8A":tr<0?"#8FB8FF":"#fff"}">${pct(tr)}</div><div class="l">총 수익률</div></div></section>`;
+  h+=`<div class="v6-hd">보유 종목</div>`;
+  h+=H.length?H.map(x=>`<div class="v6-cd" style="border-left:5px solid ${x.ret>0?"#E03131":x.ret<0?"#1C64D9":"#B3B9C6"};border-radius:0 14px 14px 0">
+    <div class="v6-k">${x.note?esc(x.note)+" · ":""}${x.qty}주</div>
+    <div class="v6-row" style="margin-top:2px"><span class="v6-nm">${esc(x.name)}</span><span class="v6-pc ${cls(x.ret)}">${pct(x.ret)}</span></div>
+    <div class="v6-pg"><div class="v6-pb"><div class="v6-pl">매수가</div><div class="v6-pv">${n0(x.buy)}</div></div><div class="v6-pb"><div class="v6-pl">현재가</div><div class="v6-pv ${cls(x.ret)}">${n0(x.cur)}</div></div></div>
+    ${x.sell?`<div style="margin-top:10px"><span class="v6-chip" style="background:#F1F3F8;color:#4A5168">${esc(x.sell)} 매도 예정</span></div>`:""}</div>`).join(""):`<div class="v6-cd" style="text-align:center;font-size:16px;font-weight:800">보유 종목 없음</div>`;
+  h+=`<div class="v6-hd" id="trade">오늘 체결</div>`;
+  h+=T.length?`<div class="v6-cd" style="padding:6px 14px">`+T.map((x,i)=>`<div class="v6-row" style="padding:8px 0;${i<T.length-1?"border-bottom:1px solid #F0F1F5":""}"><span class="v6-nm" style="font-size:16px;font-weight:600">${esc(x.name)}</span><span class="v6-chip" style="flex:none;background:${x.side==="매수"?"#FDE8E8":"#E3EDFC"};color:${x.side==="매수"?"#C92A2A":"#1C64D9"}">${esc(x.side)}</span></div>`).join("")+`</div>`:`<div class="v6-cd" style="text-align:center;font-size:14px;color:#7A8194">오늘 체결 없음</div>`;
+  return h+`</div>`}
+function v7Mock(G){const H=G.보유||[], R=J.규칙, tile=(r,big)=>{const x=R[r]; if(!x) return ""; const n=(x.보유||[]).length;
+    return `<div class="v6-cd" style="text-align:center;${big?"border:2px solid #2B3A8C;":"margin:0;"}"><div class="v6-k">${esc(NAMES[r]||r)}</div><div class="${cls(x.수익률,2)}" style="font-size:${big?34:22}px;font-weight:800;margin-top:2px">${pct2(x.수익률)}</div><div class="v6-k" style="font-size:${big?13:11}px">${n?n+"종목 보유":"보유 없음"}</div></div>`};
+  let h=`<div class="v6"><div class="v6-row" style="padding:4px 4px 0"><span style="font-size:22px;font-weight:800">모의매매</span><span class="v6-k">${md(J.기준일)} 마감</span></div>`;
+  h+=`<div class="v6-hd">장부별 수익률</div>${tile("TH",true)}<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px">${tile("R9E")}${tile("SJ")}</div>`;
+  h+=`<div class="v6-hd" id="hold">보유 종목 <span class="v6-chip" style="background:#E6EAFB;color:#2B3A8C">${esc(NAMES[RID]||RID)} · ${H.length}종목</span></div>`;
+  h+=H.length?H.map(v6Hold).join(""):`<div class="v6-cd" style="text-align:center;font-size:16px;font-weight:800">보유 종목 없음<div class="v6-k" style="margin-top:4px">${J.장세&&J.장세.사는날?"현금 100%":"현금 100% · 매수 중지 구간"}</div></div>`;
   return h+`</div>`}
 function render(){
   const G=g(); if(!G) return; try{localStorage.setItem("rule",RID)}catch(e){}
@@ -520,8 +544,9 @@ function render(){
     <details><summary>11/02~ ${rs.length}개 전략 <span class="ar">▾</span></summary>${rs.map(r=>kv(`<b style="color:#172033">${esc(NAMES[r]||r)}</b>`,P(J.규칙[r].수익률,2))).join("")}
     <div class="note" style="font-size:14px">백테스트 2019.11~ · ${esc(label)}<br>연수익률 ${pct(G.미리보기_연수익)} · MDD ${pct(G.미리보기_최대낙폭)}</div></details></section>`;}
 
-  document.getElementById("homeBody").innerHTML=v6Top(G)+`<details id="more6"><summary class="v6-more">더 보기 ▾</summary><div style="margin-top:12px">${h}</div></details>`;
-  {const hs=(location.hash||"").slice(1); if(hs){const el=document.getElementById(hs); if(el){if(hs!=="real"&&hs!=="hold"&&hs!=="trade"){const m=document.getElementById("more6"); if(m) m.open=true} setTimeout(()=>el.scrollIntoView({behavior:"smooth"}),50)}}}
+  document.getElementById("homeBody").innerHTML=v7Real();
+  document.getElementById("mockBody").innerHTML=v7Mock(G)+`<details id="more6"><summary class="v6-more">매도내역 · 그래프 · 다른 장부 ▾</summary><div style="margin-top:12px">${h}</div></details>`;
+  if(!HASHDONE){HASHDONE=true; const hs=(location.hash||"").slice(1); if(hs==="hold") show("mock"); else if(hs==="trade"){show("home"); setTimeout(()=>{const e=document.getElementById("trade"); if(e) e.scrollIntoView({behavior:"smooth"})},80)} else show("home")}
 
   document.getElementById("holdings").innerHTML=`<section class="section"><div class="eyebrow">보유 ${H.length}종목</div><h1 class="title page-title">보유 종목</h1>${H.length?holdingGrid(H,0,"p"):`<div class="card" style="text-align:center;font-weight:800">보유 종목 없음</div>`}</section>`;
   document.getElementById("trades").innerHTML=`<section class="section"><div class="eyebrow">${esc(label)}</div><h1 class="title page-title">매도 내역</h1><div class="page-sub">${T.length?`${T.length}건 · 승률 ${Math.round(win/T.length*100)}%`:"매도 내역 없음"}</div>${T.length?`<section class="card">${T.map(tradeRow).join("")}</section>`:""}</section>`;
@@ -532,7 +557,7 @@ function render(){
   const go=document.getElementById("go"); if(go) go.onclick=()=>{D1=document.getElementById("d1").value; D2=document.getElementById("d2").value; render()};
   hookChart();
 }
-function show(id){document.querySelectorAll('.screen').forEach(el=>el.classList.toggle('active',el.id===id));document.querySelectorAll('.bottom button').forEach(el=>el.classList.toggle('active',el.dataset.tab===id));window.scrollTo({top:0,behavior:'smooth'})}
+function show(id){{const m=id!=='home'; const rp=document.getElementById('rule'); if(rp) rp.style.visibility=(id==='mock'||id==='holdings'||id==='trades')?'visible':'hidden'; const st=document.getElementById('stale'); if(st) st.style.display=(id==='mock')?'':'none'; const mdv=document.getElementById('made'); if(mdv) mdv.style.display=(id==='home')?'none':''}document.querySelectorAll('.screen').forEach(el=>el.classList.toggle('active',el.id===id));document.querySelectorAll('.bottom button').forEach(el=>el.classList.toggle('active',el.dataset.tab===id));window.scrollTo({top:0,behavior:'smooth'})}
 fetch("앱자료.json?t="+Date.now()).then(r=>r.json()).then(j=>{
   J=j; const sel=document.getElementById("rule");
   const rs=SHOW.filter(r=>j.규칙[r]).concat(Object.keys(j.규칙).filter(r=>!SHOW.includes(r)&&false)).sort((a,b)=>(b==="R9E")-(a==="R9E")||(b==="R9")-(a==="R9")||a.localeCompare(b,undefined,{numeric:true}));
