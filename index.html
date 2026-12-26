@@ -5,11 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="light" />
 <meta name="theme-color" content="#19254c" />
-<title>알라딘 매매</title>
+<title>알라딘 매매 v8.8</title>
 <!-- 파일: index.html (모의매매앱_v8-1_26-12-02-20시45분_일목균형표방) / 방: 일목균형표방
      같은 폴더의 앱자료.json(노드 컴퓨터 여러규칙모의매매 v11 + 앱자료보강 v1 이 매일 밤 만듦)을 읽어서 보여 줌
      v8 변경: 박정호가 준 디자인(남색 큰 카드·아래 메뉴 4개·둥근 카드)으로 화면을 다시 짬. 이익 빨강·손해 파랑, 양옆 스크롤 없음.
               보여 주는 내용과 계산은 v7과 같음
+     v8.8 변경(26-12-26-11시20분, 박정호 님 시안 반영: 남색 그라데이션 요약 카드·종목별 흰 카드·수익률 배지·손절~익절 그라데이션 막대·카드 아래 매수일/매도일) / 처음 안(02시50분): 실전·모의 화면을 같은 "계좌 한 장" 모양으로 — 위 띠(실전 남색·모의 회청색)에 총 수익률·요약 두 칸, 아래 보유 종목 줄(이름·수익률 / 매수가·현재가 / 손절~익절 / 매도 예정), 오늘 체결. 아래 메뉴 네 칸 고르게
      v8.7 변경(26-12-26-02시40분): 실전·모의 완전 분리 — 아래 메뉴 실전·모의·시황·시장. 실전 화면은 real.json 만, 모의 화면은 장부별 수익률(통합 크게 + 주력·선점 두 칸)·보유 종목·접은 예전 화면. 앱 이름 "알라딘 매매". #real 실전 · #hold 모의 · #trade 실전 체결
      v8.6 변경(26-12-25-01시15분): 첫 화면 = 실전 계좌(real.json) → 모의 보유 종목(매수가·현재가·손절~익절 막대·매도 예정일·D-day·자세히) → 오늘 체결 → 장부별 수익률, 나머지는 "더 보기" 안에 접음. 주소 끝 #real #hold #trade 로 바로 이동
      v8.5 변경(26-12-24-09시55분, 11시 고침: 글씨 크게·보유 종목에 손절~익절 막대, 10시30분 고침: 흰 배경·여백 위주로 다듬음, 숫자 네모는 증시에 좋으면 빨강·나쁘면 파랑(환율·금리·유가 오름=파랑)): 시황 화면 디자인 새로 (남색 요약 카드·핵심 숫자 6칸·유리/불리 나눔·업종 색 막대·전망 두 칸·숫자 칸 펼침)
@@ -263,13 +264,64 @@ details[open]>summary .ar{display:inline-block;transform:rotate(180deg)}
 .v6-det{font-size:14px;color:#4A5168;margin-top:8px;line-height:1.7;white-space:normal}
 .v6-det *{white-space:normal}
 .v6 .up{color:#E03131}.v6 .dn{color:#1C64D9}.v6 .zr{color:#1B1F2A}
+
+/* v8.8 한 장 계좌 모양 (26-12-26) */
+.v8 *{white-space:nowrap;box-sizing:border-box}
+.v8-acc{background:#fff;border-radius:18px;overflow:hidden;margin-top:4px;box-shadow:0 1px 3px rgba(20,30,60,.06)}
+.v8-top{color:#fff;padding:16px 18px 18px}
+.v8-row{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.v8-l{font-size:13px;color:#C3CAE8}
+.v8-st{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin-top:14px;padding-top:12px;border-top:1px solid rgba(255,255,255,.18)}
+.v8-st>div{text-align:center;overflow:hidden}.v8-st>div+div{border-left:1px solid rgba(255,255,255,.18)}
+.v8-st b{display:block;font-size:18px;font-weight:800}.v8-st span{font-size:12px;color:#C3CAE8}
+.v8-sh{font-size:13px;color:#7A8194;padding:14px 18px 6px;font-weight:700;display:flex;justify-content:space-between}
+.v8-it{padding:12px 18px;border-top:1px solid #EEF0F5}
+.v8-nm{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;font-size:17px;font-weight:800;color:#1B1F2A}
+.v8-pc{flex:none;font-size:19px;font-weight:800}
+.v8-k{font-size:13px;color:#7A8194}.v8-k b{color:#1B1F2A;font-weight:700}
+.v8-chip{flex:none;font-size:12px;padding:2px 8px;border-radius:10px;font-weight:700;background:#F1F3F8;color:#4A5168}
+.v8-bar{display:flex;height:5px;border-radius:3px;margin:10px 0 4px;position:relative}
+.v8-dot{position:absolute;top:-4px;width:13px;height:13px;border-radius:50%;background:#fff;border:3px solid #1B1F2A;margin-left:-6px}
+.v8 .up{color:#E03131}.v8 .dn{color:#1C64D9}.v8 .zr{color:#1B1F2A}
+.v8-top .up{color:#FF9A9A!important}.v8-top .dn{color:#9CC2FF!important}.v8-top .zr{color:#fff!important}
+.bottom{display:grid!important;grid-template-columns:repeat(4,1fr)}
+
+/* v8.8b 박정호 님 시안 모양 (26-12-26 11시) */
+.v9 *{white-space:nowrap;box-sizing:border-box}
+.v9-hero{background:linear-gradient(145deg,#2E3A59 0%,#1E273E 100%);border-radius:22px;padding:20px 20px 18px;color:#fff;box-shadow:0 10px 24px rgba(30,39,62,.18);margin-top:6px}
+.v9-htop{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:#C2CBE0;margin-bottom:10px}
+.v9-hmain{display:flex;justify-content:space-between;align-items:baseline;padding-bottom:16px;border-bottom:1px solid rgba(255,255,255,.12)}
+.v9-hlabel{font-size:14px;font-weight:600;color:#DCE3F2}
+.v9-hrate{font-size:40px;font-weight:800;letter-spacing:-1px}
+.v9-hgrid{display:grid;grid-template-columns:1fr 1fr;padding-top:14px;position:relative}
+.v9-hgrid:after{content:"";position:absolute;left:50%;top:16px;bottom:2px;width:1px;background:rgba(255,255,255,.14)}
+.v9-hcol{text-align:center;overflow:hidden}.v9-hval{font-size:20px;font-weight:800;margin-bottom:4px}.v9-hsub{font-size:12px;color:#B0BBD4}
+.v9-hero .pl{color:#FCA5A5!important}.v9-hero .mi{color:#93C5FD!important}.v9-hero .ze{color:#fff!important}
+.v9-sh{display:flex;justify-content:space-between;align-items:center;padding:18px 4px 10px}
+.v9-st{font-size:15px;font-weight:700;color:#333D4B}.v9-sc{font-size:14px;font-weight:700;color:#4E5968}
+.v9-list{display:flex;flex-direction:column;gap:12px}
+.v9-card{background:#fff;border-radius:20px;padding:18px;box-shadow:0 4px 16px rgba(25,31,40,.05);border:1px solid rgba(229,232,235,.6);overflow:hidden}
+.v9-top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}
+.v9-name{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;font-size:19px;font-weight:800;color:#191F28;letter-spacing:-.4px}
+.v9-badge{flex:none;font-size:17px;font-weight:800;padding:4px 10px;border-radius:10px}
+.v9-badge.pl{color:#E53E3E;background:#FFF1F1}.v9-badge.mi{color:#2563EB;background:#EFF6FF}.v9-badge.ze{color:#4E5968;background:#F2F4F6}
+.v9-price{display:flex;justify-content:space-between;align-items:center;font-size:14px;margin-bottom:12px;gap:8px}
+.v9-pi{color:#6B7684;font-weight:500}.v9-pi b{color:#191F28;font-weight:800;margin-left:4px}.v9-pi b.pl{color:#E53E3E}.v9-pi b.mi{color:#2563EB}
+.v9-rw{position:relative;margin:6px 0 8px;padding:6px 0}
+.v9-rb{height:7px;border-radius:99px;background:linear-gradient(90deg,#93C5FD 0%,#D1D5DB 48%,#FCA5A5 100%);position:relative}
+.v9-rd{width:16px;height:16px;background:#fff;border:4px solid #1E273E;border-radius:50%;position:absolute;top:50%;transform:translate(-50%,-50%);box-shadow:0 2px 6px rgba(0,0,0,.2)}
+.v9-rl{display:flex;justify-content:space-between;font-size:13px;font-weight:700;margin-top:6px;margin-bottom:12px}
+.v9-foot{display:flex;justify-content:space-between;align-items:center;padding-top:10px;border-top:1px solid #F2F4F6;gap:8px}
+.v9-bd{font-size:13px;font-weight:600;color:#8B95A1}
+.v9-pill{flex:none;background:#F2F4F6;color:#333D4B;font-size:12px;font-weight:700;padding:6px 12px;border-radius:12px}
+.v9-empty{background:#fff;border-radius:20px;padding:18px;text-align:center;color:#8B95A1;font-size:14px;font-weight:600}
 </style>
 </head>
 <body>
 <div class="app">
   <header class="topbar">
     <button class="brand" onclick="show('home')"><span class="logo"></span><span style="white-space:nowrap">알라딘 매매</span></button>
-    <div class="rulepick"><select id="rule" aria-label="규칙 고르기"></select><span class="ver">v8.7</span></div>
+    <div class="rulepick"><select id="rule" aria-label="규칙 고르기"></select><span class="ver">v8.8</span></div>
   </header>
   <div id="stale"></div>
   <main id="home" class="screen active"><div class="stack" id="homeBody"><div class="card" style="text-align:center">자료 읽는 중</div></div></main>
@@ -278,7 +330,7 @@ details[open]>summary .ar{display:inline-block;transform:rotate(180deg)}
   <main id="trades" class="screen"></main>
   <main id="market" class="screen"></main>
   <main id="sihwang" class="screen"></main>
-  <div class="footer">알라딘 매매<br>v8.7 · 26-12-26-02시40분 · 일목균형표방<br><span id="made"></span></div>
+  <div class="footer">알라딘 매매<br>v8.8 · 26-12-26-11시20분 · 일목균형표방<br><span id="made"></span></div>
 </div>
 <nav class="bottom">
   <button class="active" data-tab="home" onclick="show('home')"><i>₩</i><span>실전</span></button>
@@ -469,6 +521,59 @@ function v7Mock(G){const H=G.보유||[], R=J.규칙, tile=(r,big)=>{const x=R[r]
   h+=`<div class="v6-hd" id="hold">보유 종목 <span class="v6-chip" style="background:#E6EAFB;color:#2B3A8C">${esc(NAMES[RID]||RID)} · ${H.length}종목</span></div>`;
   h+=H.length?H.map(v6Hold).join(""):`<div class="v6-cd" style="text-align:center;font-size:16px;font-weight:800">보유 종목 없음<div class="v6-k" style="margin-top:4px">${J.장세&&J.장세.사는날?"현금 100%":"현금 100% · 매수 중지 구간"}</div></div>`;
   return h+`</div>`}
+
+/* v8.8 실전·모의 같은 모양 (26-12-26 일목균형표방) */
+function v8Real(){const R=REAL; if(!R) return `<div class="v8"><div class="v8-acc" style="padding:18px;text-align:center;font-weight:800">실전 자료를 읽지 못했습니다</div></div>`;
+  const t=R.기록시각||"", tr=R.합계?R.합계.ret:null, H=R.보유||[], T=R.오늘체결||[];
+  let h=`<div class="v8"><div class="v8-acc" id="real"><div class="v8-top" style="background:#22306E">
+   <div class="v8-row"><span class="v8-l" style="font-size:14px">실전 계좌</span><span class="v8-l" style="font-size:12px">${t?(+t.slice(5,7))+"-"+t.slice(8,10)+" "+t.slice(11,16)+" 기준":""}</span></div>
+   <div class="v8-row" style="margin-top:8px;align-items:flex-end"><span class="v8-l">총 수익률</span><span class="${cls(tr)}" style="font-size:40px;font-weight:800;line-height:1">${pct(tr)}</span></div>
+   <div class="v8-st"><div><b>${H.length}종목</b><span>보유</span></div><div><b>${T.length}건</b><span>오늘 체결</span></div></div></div>
+   <div class="v8-sh"><span>보유 종목</span></div>`;
+  h+=H.length?H.map(x=>`<div class="v8-it"><div class="v8-row"><span class="v8-nm">${esc(x.name)}</span><span class="v8-pc ${cls(x.ret)}">${pct(x.ret)}</span></div>
+    <div class="v8-row" style="margin-top:4px"><span class="v8-k">매수가 <b>${n0(x.buy)}</b></span><span class="v8-k">현재가 <b class="${cls(x.ret)}">${n0(x.cur)}</b></span></div>
+    <div class="v8-row" style="margin-top:6px"><span class="v8-k" style="font-size:12px">${x.note?esc(x.note)+" · ":""}${x.qty}주</span>${x.sell?`<span class="v8-chip">${esc(x.sell)} 매도 예정</span>`:""}</div></div>`).join(""):`<div class="v8-it" style="text-align:center;color:#9AA1B0">없음</div>`;
+  h+=`<div class="v8-sh" id="trade" style="border-top:1px solid #EEF0F5;margin-top:4px"><span>오늘 체결</span></div>`;
+  h+=T.length?T.map(x=>`<div class="v8-it"><div class="v8-row"><span class="v8-nm" style="font-size:16px">${esc(x.name)}</span><span class="v8-chip" style="background:${x.side==="매수"?"#FDE8E8":"#E3EDFC"};color:${x.side==="매수"?"#C92A2A":"#1C64D9"}">${esc(x.side)}</span></div></div>`).join(""):`<div class="v8-it" style="text-align:center;color:#9AA1B0;font-size:14px;padding-bottom:18px">없음</div>`;
+  return h+`</div></div>`}
+function v8Mock(G){const H=G.보유||[], R=J.규칙, th=R.TH||G, r9=R.R9E, sj=R.SJ, nb=x=>x?(x.보유||[]).length:0;
+  let h=`<div class="v8"><div class="v8-acc" id="hold"><div class="v8-top" style="background:#4A5168">
+   <div class="v8-row"><span class="v8-l" style="font-size:14px">모의매매 · 통합계좌</span><span class="v8-l" style="font-size:12px">${md(J.기준일)} 마감</span></div>
+   <div class="v8-row" style="margin-top:8px;align-items:flex-end"><span class="v8-l">총 수익률</span><span class="${cls(th.수익률,2)}" style="font-size:40px;font-weight:800;line-height:1">${pct(th.수익률,2)}</span></div>
+   <div class="v8-st"><div><b class="${cls(r9&&r9.수익률,2)}">${r9?pct(r9.수익률,2):"-"}</b><span>주력매매 · ${nb(r9)?nb(r9)+"종목":"보유 없음"}</span></div><div><b class="${cls(sj&&sj.수익률,2)}">${sj?pct(sj.수익률,2):"-"}</b><span>선점매매 · ${nb(sj)?nb(sj)+"종목":"보유 없음"}</span></div></div></div>
+   <div class="v8-sh"><span>보유 종목</span><span>${esc(NAMES[RID]||RID)} · ${H.length}</span></div>`;
+  h+=H.length?H.map(x=>{const lo=x.손절가, hi=x.익절가; let pos=null; if(lo!=null&&hi!=null&&hi>lo) pos=Math.max(2,Math.min(98,(x.현재가-lo)/(hi-lo)*100));
+    const left=(x.보유한도!=null&&x.보유일!=null)?Math.max(0,x.보유한도-x.보유일):null, sd=left!=null?addTD(J.기준일,left+1):null;
+    return `<div class="v8-it"><div class="v8-row"><span class="v8-nm">${esc(x.종목명)}</span><span class="v8-pc ${cls(x.수익률)}">${pct(x.수익률)}</span></div>
+    <div class="v8-row" style="margin-top:4px"><span class="v8-k">매수가 <b>${n0(x.매수가)}</b></span><span class="v8-k">현재가 <b class="${cls(x.수익률)}">${n0(x.현재가)}</b></span></div>
+    ${pos!=null?`<div class="v8-bar"><div style="flex:${pos};background:#C9DAF8;border-radius:3px 0 0 3px"></div><div style="flex:${100-pos};background:#F9D3D3;border-radius:0 3px 3px 0"></div><div class="v8-dot" style="left:${pos}%"></div></div><div class="v8-row" style="font-size:12px"><span class="dn">손절 ${n0(lo)}</span><span class="up">익절 ${n0(hi)}</span></div>`:""}
+    <div class="v8-row" style="margin-top:6px"><span class="v8-k" style="font-size:12px">${esc(x.계좌||"")} · ${(x.매수일||"").slice(5)} 매수</span><span class="v8-chip">${sd?mdS(sd)+" 매도 · D-"+left:"고점 -20% 매도"}</span></div></div>`}).join(""):`<div class="v8-it" style="text-align:center;color:#9AA1B0">보유 종목 없음</div>`;
+  return h+`</div></div>`}
+
+/* v8.8b 박정호 님 시안 모양 함수 */
+const k9=(v,d=1)=>{const c=cls(v,d); return c==="up"?"pl":c==="dn"?"mi":"ze"};
+function v9Hero(t1,t2,lab,rate,cols,bg){return `<div class="v9-hero"${bg?` style="background:${bg};box-shadow:0 10px 24px rgba(60,70,90,.16)"`:""}><div class="v9-htop"><span>${t1}</span><span>${t2}</span></div>
+ <div class="v9-hmain"><span class="v9-hlabel">${lab}</span><span class="v9-hrate ${rate[1]}">${rate[0]}</span></div>
+ <div class="v9-hgrid">${cols.map(c=>`<div class="v9-hcol"><div class="v9-hval ${c[2]||""}">${c[0]}</div><div class="v9-hsub">${c[1]}</div></div>`).join("")}</div></div>`}
+function v9Card(o){return `<article class="v9-card"><div class="v9-top"><div class="v9-name">${esc(o.name)}</div><div class="v9-badge ${k9(o.ret)}">${pct(o.ret)}</div></div>
+ <div class="v9-price"><span class="v9-pi">매수가<b>${n0(o.buy)}</b></span><span class="v9-pi">현재가<b class="${k9(o.ret)}">${n0(o.cur)}</b></span></div>
+ ${o.pos!=null?`<div class="v9-rw"><div class="v9-rb"><div class="v9-rd" style="left:${o.pos}%"></div></div></div><div class="v9-rl"><span style="color:#2563EB">손절 ${n0(o.lo)}</span><span style="color:#E53E3E">익절 ${n0(o.hi)}</span></div>`:""}
+ <div class="v9-foot"><span class="v9-bd">${o.foot}</span>${o.pill?`<span class="v9-pill">${o.pill}</span>`:""}</div></article>`}
+function v9Real(){const R=REAL; if(!R) return `<div class="v9"><div class="v9-empty" style="margin-top:8px">실전 자료를 읽지 못했습니다</div></div>`;
+  const t=R.기록시각||"", tr=R.합계?R.합계.ret:null, H=R.보유||[], T=R.오늘체결||[];
+  let h=`<div class="v9" id="real">`+v9Hero("실전 계좌",t?(+t.slice(5,7))+"월 "+(+t.slice(8,10))+"일 "+t.slice(11,16)+" 기준":"","총 수익률",[pct(tr),k9(tr)],[[H.length+"종목","보유"],[T.length+"건","오늘 체결"]]);
+  h+=`<div class="v9-sh"><span class="v9-st">보유 종목</span><span class="v9-sc">실전 · ${H.length}</span></div><div class="v9-list">`;
+  h+=H.length?H.map(x=>v9Card({name:x.name,ret:x.ret,buy:x.buy,cur:x.cur,pos:null,foot:`${x.note?esc(x.note)+" · ":""}${x.qty}주`,pill:x.sell?esc(x.sell)+" 매도 예정":""})).join(""):`<div class="v9-empty">보유 종목 없음</div>`;
+  h+=`</div><div class="v9-sh" id="trade"><span class="v9-st">오늘 체결</span><span class="v9-sc">${T.length}건</span></div>`;
+  h+=T.length?`<div class="v9-list">`+T.map(x=>`<div class="v9-card" style="padding:14px 18px"><div class="v9-top" style="margin:0"><div class="v9-name" style="font-size:17px">${esc(x.name)}</div><div class="v9-badge ${x.side==="매수"?"pl":"mi"}" style="font-size:14px">${esc(x.side)}</div></div></div>`).join("")+`</div>`:`<div class="v9-empty">오늘 체결 없음</div>`;
+  return h+`</div>`}
+function v9Mock(G){const H=G.보유||[], R=J.규칙, th=R.TH||G, r9=R.R9E, sj=R.SJ, nb=x=>x?(x.보유||[]).length:0;
+  let h=`<div class="v9" id="hold">`+v9Hero("모의매매 · 통합계좌",md(J.기준일)+" 마감","총 수익률",[pct(th.수익률,2),k9(th.수익률,2)],[[r9?pct(r9.수익률,2):"-",`주력매매 · ${nb(r9)?nb(r9)+"종목":"보유 없음"}`,k9(r9&&r9.수익률,2)],[sj?pct(sj.수익률,2):"-",`선점매매 · ${nb(sj)?nb(sj)+"종목":"보유 없음"}`,k9(sj&&sj.수익률,2)]],"linear-gradient(145deg,#5B6478 0%,#3F4657 100%)");
+  h+=`<div class="v9-sh"><span class="v9-st">보유 종목</span><span class="v9-sc">${esc(NAMES[RID]||RID)} · ${H.length}</span></div><div class="v9-list">`;
+  h+=H.length?H.map(x=>{const lo=x.손절가,hi=x.익절가; let pos=null; if(lo!=null&&hi!=null&&hi>lo) pos=Math.max(3,Math.min(97,(x.현재가-lo)/(hi-lo)*100));
+    const left=(x.보유한도!=null&&x.보유일!=null)?Math.max(0,x.보유한도-x.보유일):null, sd=left!=null?addTD(J.기준일,left+1):null;
+    return v9Card({name:x.종목명,ret:x.수익률,buy:x.매수가,cur:x.현재가,pos,lo,hi,foot:`${esc(x.계좌||"")} · ${(x.매수일||"").slice(5)} 매수`,pill:sd?mdS(sd)+" 매도 · D-"+left:"고점 -20% 매도"})}).join(""):`<div class="v9-empty">보유 종목 없음</div>`;
+  return h+`</div></div>`}
 function render(){
   const G=g(); if(!G) return; try{localStorage.setItem("rule",RID)}catch(e){}
   const ev=G.평가||[], now=ev.length?ev[ev.length-1][1]:G.평가금액, yd=ev.length>1?ev[ev.length-2][1]:null;
@@ -544,8 +649,8 @@ function render(){
     <details><summary>11/02~ ${rs.length}개 전략 <span class="ar">▾</span></summary>${rs.map(r=>kv(`<b style="color:#172033">${esc(NAMES[r]||r)}</b>`,P(J.규칙[r].수익률,2))).join("")}
     <div class="note" style="font-size:14px">백테스트 2019.11~ · ${esc(label)}<br>연수익률 ${pct(G.미리보기_연수익)} · MDD ${pct(G.미리보기_최대낙폭)}</div></details></section>`;}
 
-  document.getElementById("homeBody").innerHTML=v7Real();
-  document.getElementById("mockBody").innerHTML=v7Mock(G)+`<details id="more6"><summary class="v6-more">매도내역 · 그래프 · 다른 장부 ▾</summary><div style="margin-top:12px">${h}</div></details>`;
+  document.getElementById("homeBody").innerHTML=v9Real();
+  document.getElementById("mockBody").innerHTML=v9Mock(G)+`<details id="more6"><summary class="v6-more">매도내역 · 그래프 · 다른 장부 ▾</summary><div style="margin-top:12px">${h}</div></details>`;
   if(!HASHDONE){HASHDONE=true; const hs=(location.hash||"").slice(1); if(hs==="hold") show("mock"); else if(hs==="trade"){show("home"); setTimeout(()=>{const e=document.getElementById("trade"); if(e) e.scrollIntoView({behavior:"smooth"})},80)} else show("home")}
 
   document.getElementById("holdings").innerHTML=`<section class="section"><div class="eyebrow">보유 ${H.length}종목</div><h1 class="title page-title">보유 종목</h1>${H.length?holdingGrid(H,0,"p"):`<div class="card" style="text-align:center;font-weight:800">보유 종목 없음</div>`}</section>`;
