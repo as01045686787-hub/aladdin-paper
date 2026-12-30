@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>알라딘 매매 v10.0</title>
+<title>알라딘 매매 v10.1</title>
 <style>
   :root {
     --bg: #F3F5F9;
@@ -508,7 +508,7 @@
   <header class="header">
     <div class="brand">
       <span class="brand-title">알라딘 매매</span>
-      <span class="ver-badge">v10.0</span>
+      <span class="ver-badge">v10.1</span>
     </div>
     <div class="header-right" id="headerRight">
       <select class="ledger-select" id="ledgerSelect" onchange="renderMock()" style="display:none;">
@@ -585,7 +585,7 @@
     <div class="card" id="mkBody"></div>
   </section>
 
-  <div class="footer-meta">알라딘 매매 · v10.0 · 26-12-31-02시00분 · 앱제작수정방</div>
+  <div class="footer-meta">알라딘 매매 · v10.1 · 26-12-31-02시10분 · 앱제작수정방</div>
 
   <nav class="bottom-nav">
     <button type="button" class="nav-btn active real" id="nav-real" onclick="switchTab('real')"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5l3.5 14L12 8l4.5 11L20 5"/><path d="M3 10.5h18M3 14h18"/></svg><span>실전</span></button>
@@ -847,16 +847,21 @@ function drawChart(D,MK,keep){
   let hi=0,lo=1e12,i;for(i=st;i<E;i++){hi=Math.max(hi,D[i][2]);lo=Math.min(lo,D[i][3])}
   MK.forEach(m=>{const k=D.findIndex(r=>r[0]===m.d);if(k>=st&&k<E){hi=Math.max(hi,m.p);lo=Math.min(lo,m.p)}});
   const pad=(hi-lo)*.06||1;hi+=pad;lo-=pad;
+  const vis=MK.filter(m=>{const k=D.findIndex(r=>r[0]===m.d);return k>=st&&k<E});
+  if(vis.some(m=>m.s==='매수'))lo-=(hi-lo)*.14;
+  if(vis.some(m=>m.s==='매도'))hi+=(hi-lo)*.14;
   const X=i=>PL+(i-st+.5)*(W-PL-PR)/n, Y=v=>PT+(hi-v)/(hi-lo)*PH, cw=(W-PL-PR)/n*.6;
-  let g='',k;
+  let g=`<defs><clipPath id="chClip"><rect x="0" y="${PT}" width="${W-PR}" height="${PH}"/></clipPath></defs>`,k;
   for(k=0;k<=4;k++){const y=PT+PH*k/4;g+=`<line x1="${PL}" x2="${W-PR}" y1="${y}" y2="${y}" stroke="#eef0f3"/><text x="${W-PR+3}" y="${y+4}" font-size="10" fill="#6B7684">${f0(hi-(hi-lo)*k/4)}</text>`}
   let mv=1;for(i=st;i<E;i++)mv=Math.max(mv,D[i][5]);
   for(i=st;i<E;i++){const x=D[i],up=x[4]>=x[1],c=up?'#E5352B':'#2F6FED',vh=x[5]/mv*VH;
     g+=`<line x1="${X(i)}" x2="${X(i)}" y1="${Y(x[2])}" y2="${Y(x[3])}" stroke="${c}"/><rect x="${X(i)-cw/2}" y="${Y(Math.max(x[1],x[4]))}" width="${cw}" height="${Math.max(1,Math.abs(Y(x[1])-Y(x[4])))}" fill="${c}"/><rect x="${X(i)-cw/2}" y="${VT+VH-vh}" width="${cw}" height="${vh}" fill="${c}" opacity=".45"/>`}
-  [[5,'#E58A00'],[20,'#2E9E5B'],[60,'#8A4FD6'],[120,'#6B7684']].forEach(([m,c])=>{const p=[];for(i=st;i<E;i++){const v=ma(i,m);if(v!=null)p.push(X(i)+','+Y(v))}if(p.length>1)g+=`<polyline points="${p.join(' ')}" fill="none" stroke="${c}" stroke-width="1.2"/>`});
-  MK.forEach(m=>{const k2=D.findIndex(r=>r[0]===m.d);if(k2<st||k2>=E)return;const buy=m.s==='매수',x=X(k2),c=buy?'#E5352B':'#2F6FED';
-    if(buy)g+=`<path d="M${x} ${Y(m.p)+3} l-6 10 h12z" fill="${c}"/><text x="${x}" y="${Y(m.p)+25}" font-size="10" text-anchor="middle" fill="${c}" font-weight="700">매수</text>`;
-    else g+=`<path d="M${x} ${Y(m.p)-3} l-6 -10 h12z" fill="${c}"/><text x="${x}" y="${Y(m.p)-17}" font-size="10" text-anchor="middle" fill="${c}" font-weight="700">매도</text>`});
+  [[5,'#E58A00'],[20,'#2E9E5B'],[60,'#8A4FD6'],[120,'#6B7684']].forEach(([m,c])=>{const p=[];for(i=st;i<E;i++){const v=ma(i,m);if(v!=null)p.push(X(i)+','+Y(v))}if(p.length>1)g+=`<polyline clip-path="url(#chClip)" points="${p.join(' ')}" fill="none" stroke="${c}" stroke-width="1.2"/>`});
+  MK.forEach(m=>{const k2=D.findIndex(r=>r[0]===m.d);if(k2<st||k2>=E)return;const buy=m.s==='매수',x=X(k2),c=buy?'#E5352B':'#2F6FED',tx=String(m.s)+' '+f0(m.p),w=tx.length*8.2+12,lx=Math.max(PL+w/2,Math.min(W-PR-w/2,x));
+    if(buy){const y0=Y(D[k2][3])+4,y1=y0+14,ty=y1+19;
+      g+=`<path d="M${x} ${y0} l-9 14 h18z" fill="${c}" stroke="#fff" stroke-width="1"/><rect x="${lx-w/2}" y="${ty-15}" width="${w}" height="20" rx="4" fill="#fff" fill-opacity=".88" stroke="${c}"/><text x="${lx}" y="${ty}" font-size="13" text-anchor="middle" fill="${c}" font-weight="700">${tx}</text>`}
+    else{const y0=Y(D[k2][2])-4,y1=y0-14,ty=y1-9;
+      g+=`<path d="M${x} ${y0} l-9 -14 h18z" fill="${c}" stroke="#fff" stroke-width="1"/><rect x="${lx-w/2}" y="${ty-15}" width="${w}" height="20" rx="4" fill="#fff" fill-opacity=".88" stroke="${c}"/><text x="${lx}" y="${ty}" font-size="13" text-anchor="middle" fill="${c}" font-weight="700">${tx}</text>`}});
   const step=Math.max(1,Math.round(n/5));
   for(i=st;i<E;i+=step){const d=D[i][0];g+=`<text x="${X(i)}" y="${AX}" font-size="10" text-anchor="middle" fill="#6B7684">${+d.slice(5,7)}/${d.slice(8,10)}</text>`}
   const SEL=CZ.SEL;
