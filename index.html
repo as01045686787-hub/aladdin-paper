@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>알라딘 매매 v9.7</title>
+<title>알라딘 매매 v9.8</title>
 <style>
   :root {
     --bg: #F3F5F9;
@@ -508,13 +508,13 @@
   <header class="header">
     <div class="brand">
       <span class="brand-title">알라딘 매매</span>
-      <span class="ver-badge">v9.7</span>
+      <span class="ver-badge">v9.8</span>
     </div>
     <div class="header-right" id="headerRight">
       <select class="ledger-select" id="ledgerSelect" onchange="renderMock()" style="display:none;">
         <option value="통합계좌">통합계좌</option>
-        <option value="주력매매">주력매매</option>
-        <option value="선점매매">선점매매</option>
+        <option value="중기매매">중기매매</option>
+        <option value="장기매매">장기매매</option>
       </select>
     </div>
   </header>
@@ -578,7 +578,7 @@
     <div class="card" id="mkBody"></div>
   </section>
 
-  <div class="footer-meta">알라딘 매매 · v9.7 · 26-12-30-17시15분 · 앱제작수정방</div>
+  <div class="footer-meta">알라딘 매매 · v9.8 · 26-12-30-17시25분 · 앱제작수정방</div>
 
   <nav class="bottom-nav">
     <button type="button" class="nav-btn active real" id="nav-real" onclick="switchTab('real')"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5l3.5 14L12 8l4.5 11L20 5"/><path d="M3 10.5h18M3 14h18"/></svg><span>실전</span></button>
@@ -656,8 +656,8 @@ function renderMock() {
       <span class="hero-rate ${rateCls(info.rate)}" style="color:#fff;">${fmtRate(info.rate)}</span>
     </div>
     <div class="hero-stats">
-      <span>주력매매 ${info.mainCount}종목 <strong>${fmtRate(info.mainRate)}</strong></span>
-      <span>선점매매 ${info.preCount}종목 <strong>${fmtRate(info.preRate)}</strong></span>
+      <span>중기매매 ${info.mainCount}종목 <strong>${fmtRate(info.mainRate)}</strong></span>
+      <span>장기매매 ${info.preCount}종목 <strong>${fmtRate(info.preRate)}</strong></span>
     </div>
   `;
 
@@ -667,7 +667,7 @@ function renderMock() {
 
   document.getElementById('mockCards').innerHTML = list.map((h, i) => {
     const pct = Math.max(4, Math.min(96, ((h.cur - h.stop) / (h.target - h.stop)) * 100));
-    const sellLabel = h.ledger === '선점매매' ? '고점 -20% 매도' : h.sellText;
+    const sellLabel = h.ledger === '장기매매' ? '고점 -20% 매도' : h.sellText;
     return `
       <article class="card ${Math.abs(h.rate)<1e-9?'':(h.rate>0?'bd-pos':'bd-neg')}">
         <div class="card-top">
@@ -772,18 +772,18 @@ function fillMock(J){
   const n=x=>x?(x.보유||[]).length:0, rt=x=>x&&x.수익률!=null?x.수익률:0, ev=x=>{if(!x) return null; const e=x.평가||[]; return e.length?e[e.length-1][1]:x.평가금액};
   const L=x=>({rate:rt(x),mainCount:n(r9),mainRate:rt(r9),preCount:n(sj),preRate:rt(sj),evalText:man(ev(x)),principalText:man(START)});
   MOCK_DATA.baseDate=`${+B.slice(5,7)}월 ${+B.slice(8,10)}일 마감`;
-  MOCK_DATA.ledgers={통합계좌:L(th),주력매매:L(r9),선점매매:L(sj)};
+  MOCK_DATA.ledgers={통합계좌:L(th),중기매매:L(r9),장기매매:L(sj)};
   const mk=(x,lg)=>{const left=(x.보유한도!=null&&x.보유일!=null)?Math.max(0,x.보유한도-x.보유일):null, sd=left!=null?addTD(B,left+1):null;
     return {name:esc(x.종목명),ledger:lg,rate:x.수익률||0,buy:x.매수가,cur:x.현재가,stop:x.손절가,target:x.익절가,
       sellText:sd?`${mdSl(sd)} 매도 · D-${left}`:'고점 -20% 매도',account:esc(x.계좌||'-'),buyDate:esc(x.매수일||'-'),
       holdDays:`${x.보유일!=null?x.보유일:'-'}일 / ${x.보유한도!=null?x.보유한도:'-'}일`}};
-  MOCK_DATA.byLedger={통합계좌:((th&&th.보유)||[]).map(x=>mk(x,x.계좌==='선점'?'선점매매':'주력매매')),
-    주력매매:((r9&&r9.보유)||[]).map(x=>mk(x,'주력매매')), 선점매매:((sj&&sj.보유)||[]).map(x=>mk(x,'선점매매'))};
+  MOCK_DATA.byLedger={통합계좌:((th&&th.보유)||[]).map(x=>mk(x,x.계좌==='선점'?'장기매매':'중기매매')),
+    중기매매:((r9&&r9.보유)||[]).map(x=>mk(x,'중기매매')), 장기매매:((sj&&sj.보유)||[]).map(x=>mk(x,'장기매매'))};
   MOCK_DATA.holdings=MOCK_DATA.byLedger.통합계좌;
   const sells=x=>((x&&x.거래)||[]).slice().reverse().slice(0,30).map(t=>({name:esc(t.종목명||t.name||''),date:mdSl(t.매도일||t.날짜||''),rate:t.수익률!=null?t.수익률:0}));
   const curve=x=>((x&&x.평가)||[]).slice(-20).map(p=>({date:mdSl(p[0]),rate:(p[1]/START-1)*100}));
-  MOCK_DATA.sellsBy={통합계좌:sells(th),주력매매:sells(r9),선점매매:sells(sj)};
-  MOCK_DATA.curveBy={통합계좌:curve(th),주력매매:curve(r9),선점매매:curve(sj)};
+  MOCK_DATA.sellsBy={통합계좌:sells(th),중기매매:sells(r9),장기매매:sells(sj)};
+  MOCK_DATA.curveBy={통합계좌:curve(th),중기매매:curve(r9),장기매매:curve(sj)};
 }
 function fillSihwang(J){
   const S=J.시황; if(!S) return;
