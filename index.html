@@ -793,8 +793,8 @@ function fillSihwang(J){
   if((S.유리||[]).length) h+=card('유리한 업종','',`<span class="c-pos">${(S.유리).map(esc).join(' · ')}</span>`);
   if((S.불리||[]).length) h+=card('불리한 업종','',`<span class="c-neg">${(S.불리).map(esc).join(' · ')}</span>`);
   const HB=S.보유||[]; if(HB.length) h+=`<details class="card" style="cursor:pointer"><summary class="card-top" style="list-style:none;cursor:pointer;margin:0"><span class="stock-name" style="font-size:19px;">보유 종목 ${HB.length}개</span><span class="foot-pill">눌러서 보기 ▾</span></summary><div style="margin-top:10px">`;
-  HB.forEach(x=>{const o=x.오늘||''; const c=x.오늘방향==='up'?'pill-pos':x.오늘방향==='dn'?'pill-neg':'pill-zero';
-    h+=`<div class="card" style="box-shadow:none;border:1px solid #E5E8EB;margin:8px 0 0"><div class="card-top"><span class="stock-name" style="font-size:19px;">${esc(x.종목명)}</span><span class="rate-pill ${c}" style="font-size:16px;">오늘 ${esc(o)}</span></div><div style="font-size:15px;color:var(--text-sub);line-height:1.5;">${(x.이유||[]).map(esc).join('<br>')}${x.판단?`<br><b style="color:#333D4B">${esc(x.판단)}</b>`:''}</div></div>`}); if(HB.length) h+=`</div></details>`;
+  HB.forEach(x=>{const o=x.오늘||''; const oc=x.오늘방향==='up'?'c-pos':x.오늘방향==='dn'?'c-neg':''; const r=String(x.수익률||''); const rv=parseFloat(r); const c=rv>0?'pill-pos':rv<0?'pill-neg':'pill-zero';
+    h+=`<div class="card" style="box-shadow:none;border:1px solid #E5E8EB;margin:8px 0 0"><div class="card-top"><span class="stock-name" style="font-size:19px;">${esc(x.종목명)}</span><span class="rate-pill ${c}" style="font-size:18px;">${r?`수익률 ${esc(r)}`:`오늘 ${esc(o)}`}</span></div><div style="font-size:14px;color:var(--text-sub);margin:-4px 0 6px;">${x.매수일수!=null?`${esc(x.매수일수)}일째 보유 · `:''}오늘 <b class="${oc}">${esc(o)}</b></div><div style="font-size:15px;color:var(--text-sub);line-height:1.5;">${(x.이유||[]).map(esc).join('<br>')}${x.판단?`<br><b style="color:#333D4B">${esc(x.판단)}</b>`:''}</div></div>`}); if(HB.length) h+=`</div></details>`;
   document.getElementById('shBody').innerHTML=h;
 }
 function fillMarket(J){
