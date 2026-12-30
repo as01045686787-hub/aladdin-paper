@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>알라딘 매매 v9.4</title>
+<title>알라딘 매매 v9.5</title>
 <style>
   :root {
     --bg: #F3F5F9;
@@ -508,7 +508,7 @@
   <header class="header">
     <div class="brand">
       <span class="brand-title">알라딘 매매</span>
-      <span class="ver-badge">v9.4</span>
+      <span class="ver-badge">v9.5</span>
     </div>
     <div class="header-right" id="headerRight">
       <select class="ledger-select" id="ledgerSelect" onchange="renderMock()" style="display:none;">
@@ -578,7 +578,7 @@
     <div class="card" id="mkBody"></div>
   </section>
 
-  <div class="footer-meta">알라딘 매매 · v9.4 · 26-12-30-15시25분 · 앱제작수정방</div>
+  <div class="footer-meta">알라딘 매매 · v9.5 · 26-12-30-15시30분 · 앱제작수정방</div>
 
   <nav class="bottom-nav">
     <button type="button" class="nav-btn active real" id="nav-real" onclick="switchTab('real')"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5l3.5 14L12 8l4.5 11L20 5"/><path d="M3 10.5h18M3 14h18"/></svg><span>실전</span></button>
@@ -620,8 +620,8 @@ function renderReal() {
   document.getElementById('realCount').textContent = REAL_DATA.holdings.length + '종목';
   document.getElementById('realSubCount').textContent = REAL_DATA.holdings.length + '종목';
   document.getElementById('realExecCount').textContent = REAL_DATA.executions.length + '건';
-  document.getElementById('realExecBox').textContent = REAL_DATA.executions.length
-    ? REAL_DATA.executions.map(e => `${e.name} · ${e.side}`).join(', ')
+  document.getElementById('realExecBox').innerHTML = REAL_DATA.executions.length
+    ? REAL_DATA.executions.map(e => `<div style="display:flex;justify-content:space-between;padding:6px 4px;white-space:nowrap;font-size:16px"><span style="color:#1b1f2a;font-weight:500">${e.name}</span><span style="font-weight:700;color:${e.side==='매수'?'#E5352B':'#2F6FED'}">${e.side}</span></div>`).join('')
     : '오늘 체결 없음';
 
   document.getElementById('realCards').innerHTML = REAL_DATA.holdings.map(h => `
