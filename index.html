@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>알라딘 매매 v9.6</title>
+<title>알라딘 매매 v9.7</title>
 <style>
   :root {
     --bg: #F3F5F9;
@@ -508,7 +508,7 @@
   <header class="header">
     <div class="brand">
       <span class="brand-title">알라딘 매매</span>
-      <span class="ver-badge">v9.6</span>
+      <span class="ver-badge">v9.7</span>
     </div>
     <div class="header-right" id="headerRight">
       <select class="ledger-select" id="ledgerSelect" onchange="renderMock()" style="display:none;">
@@ -578,7 +578,7 @@
     <div class="card" id="mkBody"></div>
   </section>
 
-  <div class="footer-meta">알라딘 매매 · v9.6 · 26-12-30-15시35분 · 앱제작수정방</div>
+  <div class="footer-meta">알라딘 매매 · v9.7 · 26-12-30-17시15분 · 앱제작수정방</div>
 
   <nav class="bottom-nav">
     <button type="button" class="nav-btn active real" id="nav-real" onclick="switchTab('real')"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5l3.5 14L12 8l4.5 11L20 5"/><path d="M3 10.5h18M3 14h18"/></svg><span>실전</span></button>
@@ -763,7 +763,7 @@ function fillReal(R){
   if(!R) return;
   const t=R.기록시각||'';
   REAL_DATA={totalRate:R.합계&&R.합계.ret!=null?R.합계.ret:0, executions:(R.오늘체결||[]).map(x=>({name:String(x.name??''),side:String(x.side??'')})),
-    holdings:(R.보유||[]).slice().sort((a,b)=>{const ga=String(a.note||'').indexOf('선점')===0?0:1, gb=String(b.note||'').indexOf('선점')===0?0:1; return ga-gb || String(a.date||'9999').localeCompare(String(b.date||'9999'));}).map(x=>{const ymd=d=>d?String(d).slice(2,4)+'.'+(+String(d).slice(5,7))+'.'+(+String(d).slice(8,10)):''; const sp=x.sell?ymd(x.sell.length>5?x.sell:((new Date().getFullYear()+(+x.sell.slice(0,2)<new Date().getMonth()+1?1:0))+'-'+x.sell))+' 예정':(x.until?ymd(x.until):''); return {name:esc(x.name),rate:x.ret||0,buy:x.buy,cur:x.cur,type:(String(x.note||'').indexOf('선점')===0?'장기':(String(x.note||'').indexOf('주력')===0?'단기':esc(x.note||''))),qty:x.qty+'주',sellPlan:sp,bd:ymd(x.date)}})};
+    holdings:(R.보유||[]).slice().sort((a,b)=>{const ga=String(a.note||'').indexOf('선점')===0?0:1, gb=String(b.note||'').indexOf('선점')===0?0:1; return ga-gb || String(a.date||'9999').localeCompare(String(b.date||'9999'));}).map(x=>{const ymd=d=>d?String(d).slice(2,4)+'.'+(+String(d).slice(5,7))+'.'+(+String(d).slice(8,10)):''; const sp=x.sell?ymd(x.sell.length>5?x.sell:((new Date().getFullYear()+(+x.sell.slice(0,2)<new Date().getMonth()+1?1:0))+'-'+x.sell))+' 예정':(x.until?ymd(x.until):''); return {name:esc(x.name),rate:x.ret||0,buy:x.buy,cur:x.cur,type:(String(x.note||'').indexOf('선점')===0?'장기':(String(x.note||'').indexOf('주력')===0?'중기':esc(x.note||''))),qty:x.qty+'주',sellPlan:sp,bd:ymd(x.date)}})};
   document.getElementById('realTime').textContent=t?`${+t.slice(5,7)}월 ${+t.slice(8,10)}일 ${t.slice(11,16)} 기준`:'';
   const tr=document.getElementById('realTotalRate'); tr.textContent=fmtRate(REAL_DATA.totalRate); tr.className='hero-rate '+rateCls(REAL_DATA.totalRate);
 }
