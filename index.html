@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>알라딘 매매 v9.8</title>
+<title>알라딘 매매 v9.9</title>
 <style>
   :root {
     --bg: #F3F5F9;
@@ -508,7 +508,7 @@
   <header class="header">
     <div class="brand">
       <span class="brand-title">알라딘 매매</span>
-      <span class="ver-badge">v9.8</span>
+      <span class="ver-badge">v9.9</span>
     </div>
     <div class="header-right" id="headerRight">
       <select class="ledger-select" id="ledgerSelect" onchange="renderMock()" style="display:none;">
@@ -578,7 +578,7 @@
     <div class="card" id="mkBody"></div>
   </section>
 
-  <div class="footer-meta">알라딘 매매 · v9.8 · 26-12-30-17시25분 · 앱제작수정방</div>
+  <div class="footer-meta">알라딘 매매 · v9.9 · 26-12-31-01시25분 · 앱제작수정방</div>
 
   <nav class="bottom-nav">
     <button type="button" class="nav-btn active real" id="nav-real" onclick="switchTab('real')"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5l3.5 14L12 8l4.5 11L20 5"/><path d="M3 10.5h18M3 14h18"/></svg><span>실전</span></button>
@@ -858,7 +858,51 @@ function drawChart(D,MK){
   show(N-1);
 }
 const T=Date.now();
-Promise.all([fetch('앱자료.json?t='+T).then(r=>r.json()).catch(()=>null), fetch('real.json?t='+T).then(r=>r.json()).catch(()=>null), fetch('차트자료.json?t='+T).then(r=>r.json()).catch(()=>null)]).then(([J,R,C])=>{
+/* v9.9 자료 잠금 해제 — 올라간 자료 파일이 암호로 잠겨 있으면 암호를 한 번 묻습니다(폰에 기억) */
+let PW='',PROMPT=null;
+try{PW=localStorage.getItem('ap')||''}catch(e){}
+function b64u(s){return Uint8Array.from(atob(s),c=>c.charCodeAt(0))}
+async function decJson(o,pw){
+  const salt=b64u(o.s),iv=b64u(o.i),ct=b64u(o.c),tag=b64u(o.t),enc=new TextEncoder();
+  const base=await crypto.subtle.importKey('raw',enc.encode(pw),'PBKDF2',false,['deriveBits']);
+  const bits=new Uint8Array(await crypto.subtle.deriveBits({name:'PBKDF2',salt,iterations:o.it,hash:'SHA-256'},base,512));
+  const ek=await crypto.subtle.importKey('raw',bits.slice(0,32),{name:'HMAC',hash:'SHA-256'},false,['sign']);
+  const mk=await crypto.subtle.importKey('raw',bits.slice(32),{name:'HMAC',hash:'SHA-256'},false,['verify']);
+  const msg=new Uint8Array(salt.length+iv.length+ct.length);msg.set(salt,0);msg.set(iv,salt.length);msg.set(ct,salt.length+iv.length);
+  if(!(await crypto.subtle.verify('HMAC',mk,tag,msg)))throw new Error('pw');
+  const n=Math.ceil(ct.length/32),out=new Uint8Array(ct.length);
+  for(let a=0;a<n;a+=256){
+    const ps=[];
+    for(let i=a;i<Math.min(n,a+256);i++){const m=new Uint8Array(20);m.set(iv,0);new DataView(m.buffer).setUint32(16,i);ps.push(crypto.subtle.sign('HMAC',ek,m))}
+    const r=await Promise.all(ps);
+    r.forEach((k,j)=>{const kk=new Uint8Array(k),o0=(a+j)*32;for(let q=0;q<32&&o0+q<ct.length;q++)out[o0+q]=ct[o0+q]^kk[q]});
+  }
+  return JSON.parse(new TextDecoder().decode(out));
+}
+function askPw(wrong){
+  if(PROMPT)return PROMPT;
+  PROMPT=new Promise(res=>{
+    const d=document.createElement('div');
+    d.style.cssText='position:fixed;left:0;top:0;right:0;bottom:0;background:#fff;z-index:2000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px';
+    d.innerHTML='<div style="font-size:26px;font-weight:700;white-space:nowrap">알라딘 매매</div><input id="apIn" type="password" autocomplete="off" style="font-size:22px;width:80%;max-width:320px;padding:12px;border:2px solid #1b1f2a;border-radius:12px;text-align:center"><div id="apEr" style="color:#E5352B;font-size:16px;min-height:22px;white-space:nowrap">'+(wrong?'암호가 맞지 않습니다':'')+'</div><button id="apBt" style="font-size:22px;font-weight:700;padding:12px 40px;border:0;border-radius:12px;background:#1b1f2a;color:#fff">열기</button>';
+    document.body.appendChild(d);
+    const go=()=>{const v=document.getElementById('apIn').value;if(!v)return;d.remove();PROMPT=null;res(v)};
+    document.getElementById('apBt').onclick=go;
+    document.getElementById('apIn').onkeydown=e=>{if(e.key==='Enter')go()};
+  });
+  return PROMPT;
+}
+async function getJ(name){
+  const o=await fetch(name+'?t='+T).then(r=>r.json()).catch(()=>null);
+  if(!o||!o.enc)return o;
+  let wrong=false;
+  for(;;){
+    if(!PW){PW=await askPw(wrong)}
+    try{const j=await decJson(o,PW);try{localStorage.setItem('ap',PW)}catch(e){}return j}
+    catch(e){PW='';wrong=true;try{localStorage.removeItem('ap')}catch(e2){}}
+  }
+}
+Promise.all([getJ('앱자료.json'), getJ('real.json'), getJ('차트자료.json')]).then(([J,R,C])=>{
   CH=C; fillReal(R); renderReal(); fillTrades();
   if(J){ fillMock(J); fillSihwang(J); fillMarket(J); }
   const hs=(location.hash||'').slice(1);
